@@ -49,6 +49,8 @@ What these games do that the runtime did not cope with, all in ps3recomp:
 - The glow pass reads the depth buffer as a colour texture with the stencil in alpha (remap `0xAA93`): what is marked there
   glows more. Without the remap it read the depth's top byte, everything counted as marked, and the scenes were up to 13%
   too bright. A save made here loads in RPCS3, which is how the comparisons are made.
+- While the title bar is held or dragged, Windows keeps the window's thread in a loop of its own. That thread was the one
+  that drains and presents, so the game stood still (3 s of holding, 3 s of nothing). The window has its own thread now.
 - A flip completes no sooner than one vblank period, 16.683 ms, after the one before. With 16 ms both games ran at 62
   pictures a second, 3-4% fast.
 - A movie's program stream gives a time only to the first picture that starts in a packet. The next one's follows from the

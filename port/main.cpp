@@ -84,6 +84,7 @@ void     cellGcm_fifo_kick_wait(unsigned ms); /* idle wait, woken by a kick */
  * RSX present backend
  * -----------------------------------------------------------------------*/
 extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title);
+extern "C" void rsx_d3d12_backend_window_thread(int on);   /* before init */
 extern "C" void rsx_d3d12_backend_present(void);
 extern "C" int  rsx_d3d12_backend_pump_messages(void);
 extern "C" void rsx_d3d12_backend_record_ahead(void);
@@ -158,6 +159,8 @@ static DWORD WINAPI frame_clock(LPVOID)
     const char* title = getenv("PS3_TITLE");
     if (!title || !*title) title = "Origins-R";
 
+    /* Not this thread's: held by the title bar, it would hold the game. */
+    rsx_d3d12_backend_window_thread(1);
     int rsx_ok = (rsx_backend_init(DISPLAY_WIDTH, DISPLAY_HEIGHT, title) == 0);
     fprintf(stderr, "[rsx] %s backend init %s\n", RSX_BACKEND_NAME,
             rsx_ok ? "OK -- window open" : "FAILED");
