@@ -9,6 +9,7 @@ build*/
 dist/
 logs/
 scratch/
+screenshots/
 firmware/
 local.json
 

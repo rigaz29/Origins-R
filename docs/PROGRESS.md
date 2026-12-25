@@ -31,6 +31,9 @@ What these games do that the runtime did not cope with, all in ps3recomp:
 - `cellSaveDataAutoLoad2` fails with `ERROR_PARAM` when the stat callback answers 2, which is how these games say there is
   no profile yet. Told it had loaded, they read an empty buffer as the profile: every volume 0, no sound but the movies',
   and the zeros saved with the next profile.
+- `cellSaveDataListSave2` and `ListLoad2` show the saves, one at a time over the picture (up and down between them, the
+  title's new save among them), and the player picks. Before that each press at a save point wrote over the only save.
+  After loading, a save point answers only once Kratos has left its light and come back.
 - A movie's program stream gives a time only to the first picture that starts in a packet. The next one's follows from the
   order the pictures are shown in, not the order they are stored in: with the latter up to two in five were never shown.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
