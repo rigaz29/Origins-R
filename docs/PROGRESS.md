@@ -26,7 +26,8 @@
 8. **PC features**: under way. F1, or L3 held, opens a menu over the running game, in English or Indonesian: internal
    resolution up to 4K, shadow resolution, scaling with FSR 1, sharpening, anti-aliasing, anisotropic filtering, colours,
    window or borderless, frame rate display, controls, languages. The game stands still and silent meanwhile, but for a
-   movie, which goes on. Kept in `origins-r.ini`. To come: a launcher, ultrawide, button pictures, cheats, trophies, mods.
+   movie, which goes on. Kept in `origins-r.ini`. The trophies of both games (36 each, none of them online): a notice as one
+   is earned, and a list in the menu. To come: a launcher, ultrawide, button pictures, cheats, mods.
 9. Release
 
 ## Found on the way

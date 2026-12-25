@@ -1,8 +1,8 @@
 /*
  * Origins-R -- the menu over the running game (system.game_menu, on by default)
  *
- * F1, or L3 alone held for half a second, opens it: the settings of options.cpp, on four tabs. A change is kept in the
- * settings file. Most take effect at once; what the renderer or the title takes only at its start says so, and has it
+ * F1, or L3 alone held for half a second, opens it: the settings of options.cpp. A change is kept in the
+ * settings file. The fifth tab lists the trophies of both games. Most settings take effect at once; what the renderer or the title takes only at its start says so, and has it
  * the next time a game is started (from the disc's menu, too: each program is its own process).
  *
  * The title is held still meanwhile (main.cpp, frame_clock), but for a movie, which goes on. The pad comes through
@@ -15,11 +15,13 @@
 #include "game_menu.h"
 #include "options.h"
 #include "i18n.h"
+#include "trophies.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <string>
 #include <vector>
 #define WIN32_LEAN_AND_MEAN
@@ -32,8 +34,10 @@ enum { MAX_ROWS = 32 };
 
 static int s_enabled;
 static HANDLE s_wake;                /* the panel is to be drawn again */
-static CRITICAL_SECTION s_lock;      /* over the next three, and the translations */
+static CRITICAL_SECTION s_lock;      /* over the next ones, and the translations */
 static int s_tab, s_row[OPT_TABS];
+static Trophies s_trophies;          /* the set the last tab shows, and which */
+static int s_set = TROPHIES_COO, s_set_read;
 static ULONGLONG s_dirty;            /* a change not yet in the file: since when */
 static volatile LONG s_open;
 static volatile LONG s_key_at;       /* when the window last had a key of the menu's (GetTickCount) */
@@ -90,11 +94,28 @@ static void change(const Option& o, int by, int round)
     else if (strcmp(o.section, "system")) rsx_d3d12_backend_settings_changed();
 }
 
+/* The trophies: the first row is the game, a row for each trophy after it. */
+static void act_trophies(int a)
+{
+    int& row = s_row[OPT_TROPHIES];
+    const int n = s_trophies.set.count + 1;
+    if (a == A_UP) row = row ? row - 1 : n - 1;
+    else if (a == A_DOWN) row = row + 1 < n ? row + 1 : 0;
+    else if ((a == A_LEFT && s_set) || (a == A_RIGHT && s_set + 1 < TROPHY_SETS) || (a == A_NEXT && !row)) {
+        s_set = (s_set + 1) % TROPHY_SETS;
+        s_set_read = 0;
+        row = 0;
+    }
+}
+
 static void act(int a)
 {
     EnterCriticalSection(&s_lock);
     if (a == A_TOGGLE || (a == A_BACK && s_open)) {
+        s_set_read = 0;   /* more may have been won since */
         InterlockedExchange(&s_open, !s_open);
+    } else if (s_open && s_tab == OPT_TROPHIES && a != A_TAB_LEFT && a != A_TAB_RIGHT) {
+        act_trophies(a);
     } else if (s_open) {
         const Option* r[MAX_ROWS];
         const int n = rows(s_tab, r);
@@ -274,6 +295,104 @@ static void text(Canvas& c, HFONT f, const std::wstring& s, RECT r, uint32_t rgb
     DrawTextW(c.dc, s.c_str(), (int)s.size(), &r, how | DT_NOPREFIX);
 }
 
+/* A picture into the box r, averaged down to it; faded when the trophy is not won. */
+static void picture(Canvas& c, const RECT& r, const unsigned char* rgba, int iw, int ih, float strength)
+{
+    GdiFlush();
+    const int w = r.right - r.left, h = r.bottom - r.top;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            const int x0 = x * iw / w, x1 = (x + 1) * iw / w, y0 = y * ih / h, y1 = (y + 1) * ih / h;
+            float sum[4] = { 0, 0, 0, 0 };
+            int n = 0;
+            for (int v = y0; v < y1 || v == y0; v++)
+                for (int u = x0; u < x1 || u == x0; u++, n++) {
+                    const unsigned char* p = rgba + ((size_t)v * iw + u) * 4;
+                    for (int s = 0; s < 3; s++) sum[s] += (float)p[s] * (float)p[3] / 255.0f;
+                    sum[3] += (float)p[3] / 255.0f;
+                }
+            uint32_t& d = c.px[(size_t)(r.top + y) * c.w + r.left + x];
+            uint32_t v = 0;
+            for (int s = 0; s < 3; s++) {
+                const float k = strength / (float)n, was = (float)((d >> (16 - 8 * s)) & 255);
+                v |= (uint32_t)lroundf(was * (1.0f - sum[3] * k) + sum[s] * k) << (16 - 8 * s);
+            }
+            d = v;
+        }
+}
+
+static void paint_trophies(Canvas& c, HFONT fr, HFONT fb, HFONT fs)
+{
+    const UINT one = DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS;
+    const int m = U(24), w = c.w;
+    if (!s_set_read) {
+        origins_trophies_read(s_set, &s_trophies);
+        s_set_read = 1;
+    }
+    const Trophies& t = s_trophies;
+    int& row = s_row[OPT_TROPHIES];
+    if (row > t.set.count) row = 0;
+    static const char* const grades[] = { "", "Platinum", "Gold", "Silver", "Bronze" };
+    static const uint32_t colours[] = { C_TEXT, 0xB9D3E8, 0xFFCC6A, 0xC9CDD4, 0xD08A5A };
+
+    const int shown = 9;   /* rows under the game's */
+    int first = row - 1 - shown / 2;
+    if (first > t.set.count - shown) first = t.set.count - shown;
+    if (first < 0) first = 0;
+    for (int i = -1; i < shown && first + i < t.set.count; i++) {
+        const int id = first + i, chosen = i < 0 ? !row : row == id + 1;
+        const int y0 = U(94 + 36.0f * (float)(i + 1)), y1 = y0 + U(34);
+        if (chosen) box(c, { m - U(10), y0, w - m + U(10), y1 }, C_ROW, 6.0f * s_u);
+        if (i < 0) {
+            wchar_t n[32];
+            swprintf(n, 32, L"%d / %d", t.won_n, t.set.count);
+            const std::wstring name = s_set == TROPHIES_GOS ? L"Ghost of Sparta" : L"Chains of Olympus";
+            text(c, fb, L"\u2039", { m, y0, m + U(16), y1 }, s_set ? C_GOLD : C_DIM, DT_SINGLELINE | DT_VCENTER);
+            text(c, fb, name, { m + U(16), y0, w - m, y1 }, chosen ? C_GOLD : C_TEXT, one);
+            text(c, fb, L"\u203A", { m + U(24) + text_w(c, fb, name), y0, w - m, y1 },
+                 s_set + 1 < TROPHY_SETS ? C_GOLD : C_DIM, DT_SINGLELINE | DT_VCENTER);
+            text(c, fb, n, { m, y0, w - m, y1 }, C_TEXT, one | DT_RIGHT);
+            continue;
+        }
+        const PS3TrophyEntry& e = t.set.t[id];
+        const int won = t.won[id], g = e.grade >= 1 && e.grade <= 4 ? e.grade : 0;
+        box(c, { m, y0 + U(12), m + U(10), y0 + U(22) }, won ? colours[g] : C_LINE, 5.0f * s_u);
+        text(c, fb, wide(T(grades[g])), { m, y0, w - m, y1 }, won ? colours[g] : C_DIM, one | DT_RIGHT);
+        text(c, fr, wide(e.hidden && !won ? T("Hidden trophy") : e.name), { m + U(22), y0, w - m - U(90), y1 },
+             won ? C_TEXT : C_MUTED, one);
+    }
+
+    std::wstring d;
+    int left = m;
+    if (!t.set.count) {
+        d = wide(T("The game's trophy list could not be read."));
+    } else if (!row) {
+        d = wide(T("Left and right switch between the two games. Up and down go through the trophies."));
+    } else {
+        const int id = row - 1, won = t.won[id];
+        const PS3TrophyEntry& e = t.set.t[id];
+        if (e.hidden && !won) {
+            d = wide(T("What it takes is shown once it is earned."));
+        } else {
+            int iw = 0, ih = 0;
+            if (unsigned char* icon = origins_trophy_icon(t.set.path, id, &iw, &ih)) {
+                picture(c, { m, U(470), m + U(88), U(558) }, icon, iw, ih, won ? 1.0f : 0.35f);
+                origins_trophy_icon_free(icon);
+                left = m + U(102);
+            }
+            d = wide(e.detail);
+            const time_t when = (time_t)t.when[id];
+            struct tm tm;
+            if (won && when && !localtime_s(&tm, &when)) {
+                wchar_t b[32];
+                wcsftime(b, 32, L"%Y-%m-%d %H:%M", &tm);
+                d += L"\r\n" + wide(T("Earned")) + L" " + b;
+            }
+        }
+    }
+    text(c, fs, d, { left, U(468), w - m, U(574) }, C_MUTED, DT_WORDBREAK | DT_END_ELLIPSIS | DT_EDITCONTROL);
+}
+
 static void paint(Canvas& c)
 {
     const u32 vh = rsx_d3d12_backend_view_height();
@@ -323,7 +442,7 @@ static void paint(Canvas& c)
 
     const Option* r[MAX_ROWS];
     const int n = rows(s_tab, r);
-    if (s_row[s_tab] >= n) s_row[s_tab] = n ? n - 1 : 0;
+    if (n && s_row[s_tab] >= n) s_row[s_tab] = n - 1;
     const Option* on = NULL;
     for (int i = 0; i < n; i++) {
         const Option& o = *r[i];
@@ -349,6 +468,7 @@ static void paint(Canvas& c)
     }
 
     box(c, { m, U(460), w - m, U(461) }, C_LINE, 0);
+    if (s_tab == OPT_TROPHIES) paint_trophies(c, fr, fb, fs);
     if (on) {
         std::wstring d = wide(T(on->desc));
         if (on->next_start) d += L"\r\n" + wide(T("Takes effect the next time a game starts."));
@@ -409,12 +529,20 @@ static DWORD WINAPI painter(LPVOID)
     }
 }
 
-void origins_menu_start(void)
+void origins_menu_text(const char* en, char* out, size_t cap)
 {
+    EnterCriticalSection(&s_lock);
+    snprintf(out, cap, "%s", T(en));
+    LeaveCriticalSection(&s_lock);
+}
+
+void origins_menu_start(int program)
+{
+    InitializeCriticalSection(&s_lock);
+    i18n_set(ps3_settings_str("system", "menu_language", "ORIGINS_LANG", "auto"));
     s_enabled = ps3_settings_bool("system", "game_menu", "ORIGINS_GAME_MENU", 1);
     if (!s_enabled) return;
-    i18n_set(ps3_settings_str("system", "menu_language", "ORIGINS_LANG", "auto"));
-    InitializeCriticalSection(&s_lock);
+    s_set = program == 2 ? TROPHIES_GOS : TROPHIES_COO;
     s_wake = CreateEventW(NULL, FALSE, FALSE, NULL);
     HANDLE h = s_wake ? CreateThread(NULL, 0, painter, NULL, 0, NULL) : NULL;
     if (!h) { s_enabled = 0; return; }

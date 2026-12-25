@@ -224,3 +224,54 @@ msgstr "Berlaku saat game dimulai berikutnya."
 
 msgid "Changes are kept. F1, Esc or L3 held goes back to the game."
 msgstr "Perubahan disimpan. F1, Esc, atau tahan L3 untuk kembali ke game."
+
+msgid "Trophies"
+msgstr "Trofi"
+
+msgid "Trophy notices"
+msgstr "Pemberitahuan trofi"
+
+msgid "A notice over the game when a trophy is earned. Without it they are earned all the same."
+msgstr "Pemberitahuan di atas game saat trofi didapat. Tanpa ini trofi tetap didapat."
+
+msgid "Trophy earned"
+msgstr "Trofi didapat"
+
+msgid "Platinum trophy earned"
+msgstr "Trofi platinum didapat"
+
+msgid "Gold trophy earned"
+msgstr "Trofi emas didapat"
+
+msgid "Silver trophy earned"
+msgstr "Trofi perak didapat"
+
+msgid "Bronze trophy earned"
+msgstr "Trofi perunggu didapat"
+
+msgid "Platinum"
+msgstr "Platinum"
+
+msgid "Gold"
+msgstr "Emas"
+
+msgid "Silver"
+msgstr "Perak"
+
+msgid "Bronze"
+msgstr "Perunggu"
+
+msgid "Hidden trophy"
+msgstr "Trofi tersembunyi"
+
+msgid "The game's trophy list could not be read."
+msgstr "Daftar trofi game tidak bisa dibaca."
+
+msgid "Left and right switch between the two games. Up and down go through the trophies."
+msgstr "Kiri dan kanan berpindah di antara kedua game. Atas dan bawah menelusuri trofi."
+
+msgid "What it takes is shown once it is earned."
+msgstr "Syaratnya ditampilkan setelah trofi didapat."
+
+msgid "Earned"
+msgstr "Didapat"

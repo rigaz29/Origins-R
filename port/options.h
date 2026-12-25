@@ -2,7 +2,7 @@
 #define ORIGINS_OPTIONS_H
 /* The settings a player can change, in one table (options.cpp): where origins-r.ini has each, its values and its texts. */
 
-enum { OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, OPT_SYSTEM, OPT_TABS };
+enum { OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, OPT_SYSTEM, OPT_TROPHIES, OPT_TABS };
 
 struct Option {
     int tab;

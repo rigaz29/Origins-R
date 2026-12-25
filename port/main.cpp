@@ -19,6 +19,7 @@
 #include "shader_build.h"
 #include "stall_log.h"
 #include "game_menu.h"
+#include "trophies.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -701,7 +702,8 @@ int main(int argc, char** argv)
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
     printf("=== Origins-R: %s ===\n", game);
     origins_shaders_ready();
-    origins_menu_start();
+    origins_menu_start(program);
+    origins_trophies_start(program);
 
     if (!game_module_load(game)) return 1;
     if (!alloc_guest_vm()) {
