@@ -136,19 +136,20 @@ static void present_guest_frame(void)
     InterlockedIncrement(&g_frames_presented);
 }
 
-/* Milliseconds for the frame clock. GetTickCount64 advances in steps of the
+/* Microseconds for the frame clock. GetTickCount64 advances in steps of the
  * default ~15.6 ms timer tick, whatever timeBeginPeriod asks for, so "16 ms
  * since the last flip" read 15 for a 20 ms frame about one time in four and the
  * flip then waited for the next step: the title sat 10-13 ms on its flip
  * semaphore after the drain had reached the flip. The shim's GetTickCount64
  * off Windows already has fine resolution. */
-static ULONGLONG clock_ms(void)
+static ULONGLONG clock_us(void)
 {
     static LARGE_INTEGER freq;
     LARGE_INTEGER c;
     if (!freq.QuadPart) QueryPerformanceFrequency(&freq);
     QueryPerformanceCounter(&c);
-    return (ULONGLONG)(c.QuadPart / (freq.QuadPart / 1000));
+    return (ULONGLONG)(c.QuadPart / freq.QuadPart) * 1000000ull
+         + (ULONGLONG)(c.QuadPart % freq.QuadPart) * 1000000ull / (ULONGLONG)freq.QuadPart;
 }
 
 static DWORD WINAPI frame_clock(LPVOID)
@@ -162,23 +163,26 @@ static DWORD WINAPI frame_clock(LPVOID)
             rsx_ok ? "OK -- window open" : "FAILED");
 
     unsigned  last_flip = 0;
-    ULONGLONG next_tick = clock_ms();
+    /* The vblank beat, 59.94 a second as a PS3's: beat n is due at
+     * beat0 + n * 1001000 / 60 us, counted from the start so nothing drifts. */
+    ULONGLONG beat0 = clock_us(), beats = 0;
     /* The title waits on its flip handler before building the next frame, so
      * every millisecond between the drain reaching a flip and the flip
      * completing is a millisecond it sits idle. Completing it only on the
      * next 16 ms beat cost ~8 ms a frame in gameplay. Complete it when the
-     * drain reaches it, but no sooner than 16 ms after the previous one, so a
-     * fast frame still waits for its vblank. ORIGINS_FLIP_ON_BEAT=1 restores
-     * beat-only completion. ORIGINS_FLIP_MIN_MS changes the 16 ms; 0, with
+     * drain reaches it, but no sooner than one vblank period after the previous
+     * one, the least a PS3 leaves between two flips: at 16 ms both games ran at
+     * 62 pictures a second, 3-4% fast. ORIGINS_FLIP_ON_BEAT=1 restores
+     * beat-only completion. ORIGINS_FLIP_MIN_MS changes the period; 0, with
      * D3D12_VSYNC=0, lets the title run past 60 fps, for measuring it. */
     const bool flip_on_reach = getenv("ORIGINS_FLIP_ON_BEAT") == nullptr;
-    ULONGLONG flip_min_ms = 16;
-    if (const char* e = getenv("ORIGINS_FLIP_MIN_MS")) flip_min_ms = (ULONGLONG)atoi(e);
+    ULONGLONG flip_min_us = 1001000ull / 60ull;   /* 16,683 us, as the beat */
+    if (const char* e = getenv("ORIGINS_FLIP_MIN_MS")) flip_min_us = (ULONGLONG)atoi(e) * 1000;
     unsigned drain_poll_ms = 1;
     if (const char* e = getenv("ORIGINS_DRAIN_POLL_MS")) drain_poll_ms = (unsigned)atoi(e);
-    ULONGLONG last_flip_ms = 0;
-    /* A flip the drain reached and the ticker took, still waiting for its
-     * 16 ms. Nothing drains while it waits, so the frame presented when it is
+    ULONGLONG last_flip_us = 0;
+    /* A flip the drain reached and the ticker took, still waiting for
+     * flip_min_us. Nothing drains while it waits, so the frame presented when it is
      * released is still exactly that frame. */
     int held = 0;
 
@@ -188,33 +192,43 @@ static DWORD WINAPI frame_clock(LPVOID)
          * millisecond of it is a millisecond the frame starts late: at 4 ms
          * the drain began 2-4 ms after each flip request. Check every 1 ms
          * (timeBeginPeriod(1) is set); an idle pass costs a few lock-free
-         * reads. ORIGINS_DRAIN_POLL_MS overrides. */
-        cellGcm_fifo_kick_wait(drain_poll_ms);
-        ULONGLONG now = clock_ms();
+         * reads. ORIGINS_DRAIN_POLL_MS overrides.
+         *
+         * A flip held for its period is completed at its time to the
+         * microsecond: once it is under 2 ms away this pass spins to it, as the
+         * wait can wake a millisecond late, which every flip would lose. */
+        const ULONGLONG due = last_flip_us + flip_min_us, t = clock_us();
+        if (!held || due > t + 2000) cellGcm_fifo_kick_wait(drain_poll_ms);
+        else while (clock_us() < due) YieldProcessor();
+        const ULONGLONG now = clock_us();
 
         int fired = 0;
-        while ((long long)(now - next_tick) >= 0 && fired < 240) {
+        while ((long long)(now - (beat0 + beats * 1001000ull / 60ull)) >= 0 && fired < 240) {
             cellGcmTickVBlank();
-            cellGcmTickFlip();
+            /* Not within a period of the last flip: the beat could complete a
+             * second one right after one the drain had just completed. */
+            const bool flip_ok = !flip_on_reach || clock_us() - last_flip_us >= flip_min_us;
+            if (flip_ok) cellGcmTickFlip();
             /* Present a pending flip BEFORE draining any further. The flip
              * fires at a get==put frame boundary on the guest thread, so the
              * batch held right now is exactly the completed frame; presenting
              * after the drain races the guest's next-frame writes and shows a
              * mixed one. */
-            if (rsx_ok && (held || cellGcm_take_flip_pending())) {
+            if (rsx_ok && !held) held = cellGcm_take_flip_pending();
+            if (held && flip_ok) {
                 held = 0;
                 present_guest_frame();
                 last_flip = cellGcm_flip_request_count();
-                last_flip_ms = now;
+                last_flip_us = now;
             }
             /* Drain the FIFO every tick. This is what writes the RSX sync-fence
              * labels the game's per-frame logic blocks on, so it has to keep
              * advancing at 60 Hz even while present() throttles. */
-            if (rsx_ok) cellGcm_rsx_process_fifo();
-            next_tick += 16;             /* ~60 Hz */
+            if (rsx_ok && !held) cellGcm_rsx_process_fifo();
+            beats++;
             fired++;
         }
-        if (fired >= 240) next_tick = now;   /* fell too far behind -- resync */
+        if (fired >= 240) { beat0 = now; beats = 0; }   /* fell too far behind -- resync */
 
         /* Drain at the outer cadence too, not only on the 16 ms tick: titles
          * fence every render pass on a label the drain writes, and one wave of
@@ -224,13 +238,13 @@ static DWORD WINAPI frame_clock(LPVOID)
             if (cellGcm_take_flip_pending()) {
                 present_guest_frame();
                 last_flip = cellGcm_flip_request_count();
-                last_flip_ms = now;
+                last_flip_us = now;
             }
             cellGcm_rsx_process_fifo();
         } else if (rsx_ok) {
             /* The drain may have reached a flip, here or on the beat above:
-             * hold it, and drain no further while it is held. Once 16 ms have
-             * passed since the previous flip, complete it, then present that
+             * hold it, and drain no further while it is held. Once flip_min_us
+             * has passed since the previous flip, complete it, then present that
              * frame. Completing first lets the title start its next frame
              * while the backend renders and presents (Present waits for the
              * monitor's vblank).
@@ -245,9 +259,9 @@ static DWORD WINAPI frame_clock(LPVOID)
                 cellGcm_rsx_process_fifo();
                 held = cellGcm_take_flip_pending();
             }
-            if (held && clock_ms() - last_flip_ms >= flip_min_ms) {
+            if (held && clock_us() - last_flip_us >= flip_min_us) {
                 held = 0;
-                last_flip_ms = clock_ms();
+                last_flip_us = clock_us();
                 cellGcmTickFlip();
                 present_guest_frame();
                 last_flip = cellGcm_flip_request_count();

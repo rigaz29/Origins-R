@@ -17,6 +17,10 @@
    check: the story past "Ruins of Atlantis", the other challenges.
 7. **Accuracy and speed**: under way. Four scenes compared with RPCS3 from the same saves (both games' first save points,
    the Atlantis and Hades arenas): the mean colour is the same to within one step of 255, what differs is what moves.
+   Frame times at 1280x720 on an RX 6700 XT and an i5-12400F: 59.94 pictures a second in a fight in each game and in an
+   arena, no frame over 17 ms, the GPU busy 4-6 ms of each. With an empty shader cache: no draw skipped, the longest
+   frame 64 ms, once, as the level starts. In some runs single frames of 20-30 ms, and in one two of 0.1 s, came at
+   other places each time and not in the repeat; their cause is not known. To check: scenes with many creatures, higher resolutions.
 8. PC features
 9. Release
 
@@ -45,6 +49,8 @@ What these games do that the runtime did not cope with, all in ps3recomp:
 - The glow pass reads the depth buffer as a colour texture with the stencil in alpha (remap `0xAA93`): what is marked there
   glows more. Without the remap it read the depth's top byte, everything counted as marked, and the scenes were up to 13%
   too bright. A save made here loads in RPCS3, which is how the comparisons are made.
+- A flip completes no sooner than one vblank period, 16.683 ms, after the one before. With 16 ms both games ran at 62
+  pictures a second, 3-4% fast.
 - A movie's program stream gives a time only to the first picture that starts in a packet. The next one's follows from the
   order the pictures are shown in, not the order they are stored in: with the latter up to two in five were never shown.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
