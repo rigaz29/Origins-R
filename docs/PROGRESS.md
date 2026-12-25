@@ -15,7 +15,7 @@
    tried with a profile marked as finished: the combat arena in all six places, each with a fight, all eight costumes, a
    New Game in one of them, a Challenge of the Gods, the Temple of Zeus, the galleries, and skipping the first movie. To
    check: the story past "Ruins of Atlantis", the other challenges.
-7. **Accuracy and speed**: under way. Four scenes compared with RPCS3 from the same saves (both games' first save points,
+7. **Accuracy and speed**: done. Four scenes compared with RPCS3 from the same saves (both games' first save points,
    the Atlantis and Hades arenas): the mean colour is the same to within one step of 255, what differs is what moves.
    Frame times on an RX 6700 XT and an i5-12400F, in a 1280x720 window, 28 s of the first fight of each game and 14 s of
    an arena with four creatures: 59.9 pictures a second and no frame over 17 ms at the games' own 1920x1080, the GPU
@@ -23,7 +23,10 @@
    With an empty shader cache: no draw skipped, the longest frame 64 ms, once, as the level starts. Measure on a quiet
    PC: with another game running beside it, frames of 20-30 ms and a few of 0.1 s come at other places each time. One
    4K run had a frame of 0.2 s on the GPU, its window minimised; it did not come back in the repeat.
-8. PC features
+8. **PC features**: under way. F1, or L3 held, opens a menu over the running game, in English or Indonesian: internal
+   resolution up to 4K, shadow resolution, scaling with FSR 1, sharpening, anti-aliasing, anisotropic filtering, colours,
+   window or borderless, frame rate display, controls, languages. The game stands still and silent meanwhile, but for a
+   movie, which goes on. Kept in `origins-r.ini`. To come: a launcher, ultrawide, button pictures, cheats, trophies, mods.
 9. Release
 
 ## Found on the way

@@ -1,2 +1,4 @@
 #include <windows.h>
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "origins.manifest"
+/* Translations, gettext .po files (i18n.cpp reads them by these numbers). */
+301 RCDATA "lang/id.po"

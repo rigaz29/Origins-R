@@ -1,0 +1,94 @@
+/* The settings a player can change (options.h). */
+#include "options.h"
+
+static const char* const k_onoff[] = { "off", "on" };
+static const char* const k_rscale[] = { "1", "1.3333", "2", "native" };
+static const char* const k_rscale_n[] = { "1080p, as the games draw", "1440p", "4K", "The window's size" };
+static const char* const k_shres[] = { "1", "2", "4" };
+static const char* const k_shres_n[] = { "As the games draw them", "2x", "4x" };
+static const char* const k_scale[] = { "bilinear", "sharp", "fsr1" };
+static const char* const k_scale_n[] = { "Bilinear", "Sharp bilinear", "AMD FSR 1" };
+static const char* const k_level[] = { "off", "low", "medium", "high", "max" };
+static const char* const k_level_n[] = { "Off", "Low", "Medium", "High", "Max" };
+static const char* const k_aa[] = { "off", "smaa" };
+static const char* const k_aa_n[] = { "Off", "SMAA" };
+static const char* const k_aniso[] = { "game", "2", "4", "8", "16" };
+static const char* const k_aniso_n[] = { "As the games set it", "2x", "4x", "8x", "16x" };
+static const char* const k_mode[] = { "windowed", "borderless" };
+static const char* const k_mode_n[] = { "Windowed", "Borderless fullscreen" };
+static const char* const k_size[] = { "1280x720", "1600x900", "1920x1080", "2560x1440", "3840x2160" };
+static const char* const k_size_n[] = { "1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1440", "3840 x 2160" };
+static const char* const k_fps[] = { "off", "title", "overlay" };
+static const char* const k_fps_n[] = { "Off", "In the title bar", "On screen" };
+static const char* const k_dev[] = { "auto", "pad", "keyboard" };
+static const char* const k_dev_n[] = { "Controller and keyboard", "Controller only", "Keyboard only" };
+static const char* const k_dz[] = { "0.10", "0.15", "0.20", "0.24", "0.30", "0.35", "0.40" };
+static const char* const k_dz_n[] = { "10%", "15%", "20%", "24%", "30%", "35%", "40%" };
+static const char* const k_enter[] = { "cross", "circle" };
+static const char* const k_enter_n[] = { "Cross", "Circle" };
+static const char* const k_lang[] = { "auto", "en", "fr", "es" };
+static const char* const k_lang_n[] = { "Windows language", "English", "French", "Spanish" };
+static const char* const k_uilang[] = { "auto", "en", "id" };
+static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa Indonesia" };
+
+#define LIST(v, n) v, n, (int)(sizeof v / sizeof v[0])
+#define SWITCH k_onoff, 0, 2
+static const Option k_options[] = {
+    { OPT_GRAPHICS, "graphics", "render_scale", "1", 1, "Internal resolution",
+      "What the scene is drawn at. Higher is sharper and costs the graphics card more.", LIST(k_rscale, k_rscale_n) },
+    { OPT_GRAPHICS, "graphics", "shadow_resolution", "1", 1, "Shadow resolution",
+      "Shadow maps drawn larger: finer shadow edges.", LIST(k_shres, k_shres_n) },
+    { OPT_GRAPHICS, "graphics", "scaling", "bilinear", 0, "Scaling",
+      "How the picture is scaled to the window. FSR 1 sharpens a picture drawn smaller than the window.",
+      LIST(k_scale, k_scale_n) },
+    { OPT_GRAPHICS, "graphics", "sharpening", "high", 0, "FSR sharpening",
+      "The sharpening pass of FSR. Only with FSR 1 scaling.", LIST(k_level, k_level_n) },
+    { OPT_GRAPHICS, "graphics", "cas", "off", 0, "CAS sharpening",
+      "AMD's contrast adaptive sharpening, for bilinear and sharp bilinear scaling: crisper detail, edges not overdone.",
+      LIST(k_level, k_level_n) },
+    { OPT_GRAPHICS, "graphics", "antialiasing", "off", 0, "Anti-aliasing",
+      "Smooths jagged edges after a frame is drawn. Costs next to nothing.", LIST(k_aa, k_aa_n) },
+    { OPT_GRAPHICS, "graphics", "anisotropy", "game", 0, "Anisotropic filtering",
+      "Sharper textures seen at an angle.", LIST(k_aniso, k_aniso_n) },
+    { OPT_GRAPHICS, "graphics", "vibrance", "off", 0, "Colour vibrance",
+      "Livelier colours: the dull ones raised the most, strong ones far less.", LIST(k_level, k_level_n) },
+    { OPT_GRAPHICS, "graphics", "contrast", "off", 0, "Contrast",
+      "Lit surfaces and highlights stand out more; deep shadows keep their detail.", LIST(k_level, k_level_n) },
+    { OPT_GRAPHICS, "graphics", "deband", "off", 0, "Debanding",
+      "Smooths the steps in dark gradients, fog and skies, with a fine grain.", SWITCH },
+
+    { OPT_DISPLAY, "display", "mode", "windowed", 0, "Window",
+      "Borderless covers the whole screen. F11 switches it too.", LIST(k_mode, k_mode_n) },
+    { OPT_DISPLAY, "display", "window_size", "1280x720", 1, "Window size",
+      "In windowed mode. The window can also be dragged to any size.", LIST(k_size, k_size_n) },
+    { OPT_DISPLAY, "display", "vsync", "on", 0, "VSync",
+      "Wait for the display's refresh: no tearing.", SWITCH },
+    { OPT_DISPLAY, "display", "show_fps", "title", 0, "Frame rate display",
+      "On screen also shows frame times and the load of the processor and the graphics card.", LIST(k_fps, k_fps_n) },
+    { OPT_DISPLAY, "display", "shader_hint", "on", 0, "Shader build indicator",
+      "A spinner in the bottom left corner while new shaders are built.", SWITCH },
+
+    { OPT_CONTROLS, "input", "device", "auto", 1, "Device",
+      "Which devices play the games. With the first, either one does at any time.", LIST(k_dev, k_dev_n) },
+    { OPT_CONTROLS, "input", "vibration", "on", 0, "Vibration", "Controller rumble.", SWITCH },
+    { OPT_CONTROLS, "input", "deadzone", "0.24", 0, "Stick dead zone",
+      "How far a stick moves before it counts.", LIST(k_dz, k_dz_n) },
+    { OPT_CONTROLS, "input", "enter_button", "cross", 1, "Confirm button",
+      "The button that confirms in the system's own questions and in this menu.", LIST(k_enter, k_enter_n) },
+
+    { OPT_SYSTEM, "system", "menu_language", "auto", 0, "Menu language", "The language of this menu.",
+      LIST(k_uilang, k_uilang_n) },
+    { OPT_SYSTEM, "system", "language", "auto", 1, "Game language",
+      "Text and speech of the games. This disc has English, French and Spanish.", LIST(k_lang, k_lang_n) },
+    { OPT_SYSTEM, "system", "mute_background", "off", 0, "Mute in the background",
+      "No sound while another program's window is in front. The game runs on.", SWITCH },
+};
+
+int origins_option_count(void) { return (int)(sizeof k_options / sizeof k_options[0]); }
+const Option* origins_option(int i) { return &k_options[i]; }
+
+const char* origins_option_tab(int tab)
+{
+    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System" };
+    return names[tab];
+}

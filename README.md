@@ -25,6 +25,8 @@ python scripts/origins.py run menu
 
 The disc image is mounted read-only and never written to. `run coo` and `run gos` start a game without the menu.
 
+In a game, F1 (or L3 held for half a second) opens the settings; F11 switches between a window and the whole screen.
+
 ## Legal
 
 A fan project, not affiliated with or endorsed by Sony Interactive Entertainment, Santa Monica Studio or Ready At Dawn.

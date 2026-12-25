@@ -1,0 +1,226 @@
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "1080p, as the games draw"
+msgstr "1080p, bawaan game"
+
+msgid "The window's size"
+msgstr "Seukuran jendela"
+
+msgid "As the games draw them"
+msgstr "Bawaan game"
+
+msgid "Sharp bilinear"
+msgstr "Bilinear tajam"
+
+msgid "Off"
+msgstr "Mati"
+
+msgid "On"
+msgstr "Hidup"
+
+msgid "Low"
+msgstr "Rendah"
+
+msgid "Medium"
+msgstr "Sedang"
+
+msgid "High"
+msgstr "Tinggi"
+
+msgid "Max"
+msgstr "Maksimal"
+
+msgid "As the games set it"
+msgstr "Bawaan game"
+
+msgid "Windowed"
+msgstr "Jendela"
+
+msgid "Borderless fullscreen"
+msgstr "Layar penuh tanpa bingkai"
+
+msgid "In the title bar"
+msgstr "Di bar judul"
+
+msgid "On screen"
+msgstr "Di layar"
+
+msgid "Controller and keyboard"
+msgstr "Kontroler dan keyboard"
+
+msgid "Controller only"
+msgstr "Kontroler saja"
+
+msgid "Keyboard only"
+msgstr "Keyboard saja"
+
+msgid "Cross"
+msgstr "Silang"
+
+msgid "Circle"
+msgstr "Lingkaran"
+
+msgid "Windows language"
+msgstr "Bahasa Windows"
+
+msgid "English"
+msgstr "Inggris"
+
+msgid "French"
+msgstr "Prancis"
+
+msgid "Spanish"
+msgstr "Spanyol"
+
+msgid "Internal resolution"
+msgstr "Resolusi internal"
+
+msgid "What the scene is drawn at. Higher is sharper and costs the graphics card more."
+msgstr "Resolusi gambar adegan. Makin tinggi makin tajam, dan makin berat bagi kartu grafis."
+
+msgid "Shadow resolution"
+msgstr "Resolusi bayangan"
+
+msgid "Shadow maps drawn larger: finer shadow edges."
+msgstr "Bayangan digambar lebih besar: tepinya lebih halus."
+
+msgid "Scaling"
+msgstr "Penskalaan"
+
+msgid "How the picture is scaled to the window. FSR 1 sharpens a picture drawn smaller than the window."
+msgstr "Cara gambar disesuaikan ke ukuran jendela. FSR 1 mempertajam gambar yang lebih kecil dari jendela."
+
+msgid "FSR sharpening"
+msgstr "Penajaman FSR"
+
+msgid "The sharpening pass of FSR. Only with FSR 1 scaling."
+msgstr "Penajaman milik FSR. Hanya dengan penskalaan FSR 1."
+
+msgid "CAS sharpening"
+msgstr "Penajaman CAS"
+
+msgid "AMD's contrast adaptive sharpening, for bilinear and sharp bilinear scaling: crisper detail, edges not overdone."
+msgstr "Penajaman adaptif dari AMD, untuk penskalaan bilinear dan bilinear tajam: detail lebih tegas tanpa tepi berlebihan."
+
+msgid "Anti-aliasing"
+msgstr "Anti-aliasing"
+
+msgid "Smooths jagged edges after a frame is drawn. Costs next to nothing."
+msgstr "Menghaluskan tepi bergerigi setelah gambar selesai. Hampir tanpa beban."
+
+msgid "Anisotropic filtering"
+msgstr "Filter anisotropik"
+
+msgid "Sharper textures seen at an angle."
+msgstr "Tekstur yang terlihat miring menjadi lebih tajam."
+
+msgid "Colour vibrance"
+msgstr "Kecerahan warna"
+
+msgid "Livelier colours: the dull ones raised the most, strong ones far less."
+msgstr "Warna lebih hidup: yang pudar paling dinaikkan, yang sudah kuat jauh lebih sedikit."
+
+msgid "Contrast"
+msgstr "Kontras"
+
+msgid "Lit surfaces and highlights stand out more; deep shadows keep their detail."
+msgstr "Bagian terang lebih menonjol; detail di bayangan gelap tetap terjaga."
+
+msgid "Debanding"
+msgstr "Penghalus gradasi"
+
+msgid "Smooths the steps in dark gradients, fog and skies, with a fine grain."
+msgstr "Menghaluskan garis bertingkat pada gradasi gelap, kabut, dan langit."
+
+msgid "Window"
+msgstr "Mode layar"
+
+msgid "Borderless covers the whole screen. F11 switches it too."
+msgstr "Tanpa bingkai menutup seluruh layar. F11 juga menggantinya."
+
+msgid "Window size"
+msgstr "Ukuran jendela"
+
+msgid "In windowed mode. The window can also be dragged to any size."
+msgstr "Untuk mode jendela. Jendela juga bisa ditarik ke ukuran apa pun."
+
+msgid "VSync"
+msgstr "VSync"
+
+msgid "Wait for the display's refresh: no tearing."
+msgstr "Menunggu penyegaran layar: gambar tidak robek."
+
+msgid "Frame rate display"
+msgstr "Tampilan FPS"
+
+msgid "On screen also shows frame times and the load of the processor and the graphics card."
+msgstr "Di layar juga menampilkan waktu tiap gambar serta beban prosesor dan kartu grafis."
+
+msgid "Shader build indicator"
+msgstr "Penanda pembuatan shader"
+
+msgid "A spinner in the bottom left corner while new shaders are built."
+msgstr "Lingkaran berputar di kiri bawah selama shader baru dibuat."
+
+msgid "Device"
+msgstr "Perangkat"
+
+msgid "Which devices play the games. With the first, either one does at any time."
+msgstr "Perangkat untuk bermain. Dengan pilihan pertama, keduanya bisa dipakai kapan saja."
+
+msgid "Vibration"
+msgstr "Getaran"
+
+msgid "Controller rumble."
+msgstr "Getaran kontroler."
+
+msgid "Stick dead zone"
+msgstr "Zona mati stik"
+
+msgid "How far a stick moves before it counts."
+msgstr "Seberapa jauh stik digerakkan sebelum terbaca."
+
+msgid "Confirm button"
+msgstr "Tombol konfirmasi"
+
+msgid "The button that confirms in the system's own questions and in this menu."
+msgstr "Tombol untuk menyetujui pertanyaan sistem dan di menu ini."
+
+msgid "Menu language"
+msgstr "Bahasa menu"
+
+msgid "The language of this menu."
+msgstr "Bahasa menu ini."
+
+msgid "Game language"
+msgstr "Bahasa game"
+
+msgid "Text and speech of the games. This disc has English, French and Spanish."
+msgstr "Teks dan suara game. Disk ini berisi bahasa Inggris, Prancis, dan Spanyol."
+
+msgid "Mute in the background"
+msgstr "Senyap di latar belakang"
+
+msgid "No sound while another program's window is in front. The game runs on."
+msgstr "Tanpa suara selama jendela program lain di depan. Game tetap berjalan."
+
+msgid "Graphics"
+msgstr "Grafis"
+
+msgid "Display"
+msgstr "Tampilan"
+
+msgid "Controls"
+msgstr "Kontrol"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "Takes effect the next time a game starts."
+msgstr "Berlaku saat game dimulai berikutnya."
+
+msgid "Changes are kept. F1, Esc or L3 held goes back to the game."
+msgstr "Perubahan disimpan. F1, Esc, atau tahan L3 untuk kembali ke game."

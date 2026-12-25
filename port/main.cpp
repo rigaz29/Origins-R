@@ -18,6 +18,7 @@
 #include "ps3emu/ps3_settings.h"
 #include "shader_build.h"
 #include "stall_log.h"
+#include "game_menu.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -85,6 +86,9 @@ void     cellGcm_fifo_kick_wait(unsigned ms); /* idle wait, woken by a kick */
  * -----------------------------------------------------------------------*/
 extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title);
 extern "C" void rsx_d3d12_backend_window_thread(int on);   /* before init */
+extern "C" int  cellSail_playing(void);
+extern "C" void ps3_audio_quiet(int on);
+extern "C" void ps3_pad_filter_read(void);
 extern "C" void rsx_d3d12_backend_present(void);
 extern "C" int  rsx_d3d12_backend_pump_messages(void);
 extern "C" void rsx_d3d12_backend_record_ahead(void);
@@ -153,6 +157,19 @@ static ULONGLONG clock_us(void)
          + (ULONGLONG)(c.QuadPart % freq.QuadPart) * 1000000ull / (ULONGLONG)freq.QuadPart;
 }
 
+/* The window was closed, which is how a player quits. Nothing else stops the title, which went on running with no
+ * window. Terminate rather than exit: guest threads are still running and may hold locks the exit path needs. */
+static void rsx_window_check(void)
+{
+    if (rsx_backend_pump() == 0) return;
+    fprintf(stderr, "[rsx] window closed, exiting\n");
+    origins_menu_quit();
+    if (g_ps3_ft.buf) ps3_ft_dump();   /* a PS3_FTRACE trace is written at exit, which terminating skips */
+    fflush(stdout);
+    fflush(stderr);
+    TerminateProcess(GetCurrentProcess(), 0);
+}
+
 static DWORD WINAPI frame_clock(LPVOID)
 {
     ps3_thread_name("frame clock");   /* vblank ticks, the RSX drain and presents */
@@ -188,8 +205,32 @@ static DWORD WINAPI frame_clock(LPVOID)
      * flip_min_us. Nothing drains while it waits, so the frame presented when it is
      * released is still exactly that frame. */
     int held = 0;
+    /* The menu over the game (game_menu.cpp) holds the title still: at its next flip, which is not completed until the
+     * menu closes. Its picture is presented again meanwhile, for the menu on it, there are no vblanks and no sound.
+     * A movie runs on a clock of its own and is let be. */
+    bool paused = false;
+    ULONGLONG paused_shown = 0;
 
     for (;;) {
+        const bool hold = origins_menu_open() && !cellSail_playing();
+        if (hold && held && rsx_ok) {
+            if (!paused) ps3_audio_quiet(1);
+            paused = true;
+            if (clock_us() - paused_shown >= flip_min_us) {
+                paused_shown = clock_us();
+                ps3_pad_filter_read();
+                present_guest_frame();
+            }
+            rsx_window_check();
+            Sleep(1);
+            continue;
+        }
+        if (paused) {
+            paused = false;
+            ps3_audio_quiet(0);
+            beat0 = clock_us();
+            beats = 0;
+        }
         /* The title publishes a frame's commands at its flip and then waits
          * for the drain. Nothing kicks this wait when `put` moves, so every
          * millisecond of it is a millisecond the frame starts late: at 4 ms
@@ -210,7 +251,7 @@ static DWORD WINAPI frame_clock(LPVOID)
             cellGcmTickVBlank();
             /* Not within a period of the last flip: the beat could complete a
              * second one right after one the drain had just completed. */
-            const bool flip_ok = !flip_on_reach || clock_us() - last_flip_us >= flip_min_us;
+            const bool flip_ok = !hold && (!flip_on_reach || clock_us() - last_flip_us >= flip_min_us);
             if (flip_ok) cellGcmTickFlip();
             /* Present a pending flip BEFORE draining any further. The flip
              * fires at a get==put frame boundary on the guest thread, so the
@@ -262,7 +303,7 @@ static DWORD WINAPI frame_clock(LPVOID)
                 cellGcm_rsx_process_fifo();
                 held = cellGcm_take_flip_pending();
             }
-            if (held && clock_us() - last_flip_us >= flip_min_us) {
+            if (held && !hold && clock_us() - last_flip_us >= flip_min_us) {
                 held = 0;
                 last_flip_us = clock_us();
                 cellGcmTickFlip();
@@ -275,21 +316,7 @@ static DWORD WINAPI frame_clock(LPVOID)
          * when the title is waiting for the drain to reach its flip. */
         if (rsx_ok) rsx_backend_record_ahead();
         if (rsx_ok) {
-            if (rsx_backend_pump() != 0) {
-                /* The window was closed, which is how a player quits. Nothing
-                 * else stops the title, which went on running with no window.
-                 * Terminate rather than exit: guest threads are still running
-                 * and may hold locks the exit path needs. */
-                fprintf(stderr, "[rsx] window closed, exiting\n");
-                /* A PS3_FTRACE trace is written at exit, which terminating
-                 * skips; a hand-played session ends here. */
-                if (g_ps3_ft.buf) ps3_ft_dump();
-                fflush(stdout);
-                fflush(stderr);
-                TerminateProcess(GetCurrentProcess(), 0);
-                rsx_ok = 0;
-                continue;
-            }
+            rsx_window_check();
             /* Present on a guest flip. A present on a fixed clock can catch the
              * drain mid-frame and flash a partial one. Before the first flip
              * present freely, so the window is not blank during boot. */
@@ -674,6 +701,7 @@ int main(int argc, char** argv)
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
     printf("=== Origins-R: %s ===\n", game);
     origins_shaders_ready();
+    origins_menu_start();
 
     if (!game_module_load(game)) return 1;
     if (!alloc_guest_vm()) {
