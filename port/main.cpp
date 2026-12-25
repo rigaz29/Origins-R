@@ -17,6 +17,7 @@
 #include "win32_compat.h"
 #include "ps3emu/ps3_settings.h"
 #include "shader_build.h"
+#include "stall_log.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -684,6 +685,7 @@ int main(int argc, char** argv)
 
     g_ps3_guest_caller = harness_guest_caller;
     CreateThread(NULL, 4u * 1024 * 1024, frame_clock, NULL, 0, NULL);
+    origins_stall_log_start(&g_frames_presented);
     if (const char* w = getenv("ORIGINS_HBREAK")) {
         for (char* q = (char*)w; *q && s_hbreak_n < 4; q += *q == ',') {
             const uint32_t a = (uint32_t)strtoul(q, &q, 16);

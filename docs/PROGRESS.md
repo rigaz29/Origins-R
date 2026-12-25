@@ -34,6 +34,9 @@ What these games do that the runtime did not cope with, all in ps3recomp:
 - A movie's program stream gives a time only to the first picture that starts in a packet. The next one's follows from the
   order the pictures are shown in, not the order they are stored in: with the latter up to two in five were never shown.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
+- When the picture stands still for 300 ms the log says where every thread was (`[stall]`, port/stall_log.cpp), and shorter
+  gaps and slow stretches get a line with the time. `tools/stalls.py` shows them with function names. Open: a freeze of
+  seconds in Ghost of Sparta that a player saw, and that two scripted runs of four minutes did not have.
 - `graphics.shader_wait` is `full` here: a draw waits for its shader. Left out until it was built, objects blinked away for
   a few frames the first time an effect or light touched them. The waits were stutter in turn, 40-350 ms each, so all the
   shaders are built before the first start (port/shader_build.cpp): the two games and the menu have 41, all in

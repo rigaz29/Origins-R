@@ -72,6 +72,7 @@ set(port_options /W4 -Wno-unused-parameter -fno-strict-aliasing -fwrapv)
 add_executable(Origins-R
     port/main.cpp
     port/shader_build.cpp
+    port/stall_log.cpp
     port/stubs.cpp
     port/cpu_check.c
     port/game_module_host.c
