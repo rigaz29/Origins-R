@@ -399,11 +399,65 @@ static DWORD WINAPI hang_watchdog(LPVOID arg)
 extern "C" uint32_t ppu_prof_resolve_host(void* ra);
 extern "C" PPU_THREAD_LOCAL ppu_context* g_active_ctx;
 static uint32_t s_hwatch_ea;
+static volatile uint32_t s_hwatch_seen;     /* the value after the last store that was caught, and its thread */
+static ppu_context* volatile s_hwatch_ctx;
+static volatile DWORD s_hwatch_tid;
+
+/* ORIGINS_HBREAK=<hex ea>[,...]: up to four guest functions; each call of one is logged with its arguments, the strings
+ * among them and who called, by the processor's breakpoints. ORIGINS_HBREAK_MAX lines for each (40), then a count of
+ * calls every ORIGINS_HBREAK_MAX * 25. ORIGINS_HWATCH_FROM delays it too. Not with ORIGINS_HWATCH. */
+extern "C" void* ppu_host_function(uint32_t a);
+static uint32_t s_hbreak[4];
+static int s_hbreak_n;
+
+static void hbreak_hit(int i)
+{
+    static volatile LONG hits[4];
+    static long max;
+    if (!max) { const char* e = getenv("ORIGINS_HBREAK_MAX"); max = e && atol(e) > 0 ? atol(e) : 40; }
+    const long n = InterlockedIncrement(&hits[i]);
+    if (n > max) {
+        if (n % (max * 25) == 0) fprintf(stderr, "[HBREAK] %08X: %ld calls\n", s_hbreak[i], n);
+        return;
+    }
+    const ppu_context* c = g_active_ctx;
+    if (!c) return;
+    extern uint8_t* vm_base;
+    char out[900];
+    int o = snprintf(out, sizeof out, "[HBREAK] %08X tid=%d(", s_hbreak[i], (int)c->thread_id);
+    for (int r = 3; r <= 8; r++) {
+        const uint32_t v = (uint32_t)c->gpr[r];
+        o += snprintf(out + o, sizeof out - o, "%s%X", r > 3 ? ", " : "", v);
+        if (r > 5 || v < 0x10000 || v >= 0x40000000u) continue;
+        int k = 0;
+        while (k < 90 && vm_base[v + k] >= 0x20 && vm_base[v + k] < 0x7F) k++;
+        if (k >= 4) o += snprintf(out + o, sizeof out - o, " \"%.*s\"", k, (const char*)vm_base + v);
+    }
+    o += snprintf(out + o, sizeof out - o, ") f1=%g <- %08X", c->fpr[1], (uint32_t)c->lr);
+    uint32_t sp = (uint32_t)c->gpr[1];
+    for (int k = 0; k < 9 && sp >= 0x10000; k++) {
+        const uint32_t up = vm_read32(sp + 4);
+        if (up <= sp || up - sp > 0x100000) break;
+        if (k) o += snprintf(out + o, sizeof out - o, " %08X", vm_read32(up + 0x14));
+        sp = up;
+    }
+    fprintf(stderr, "%s\n", out);
+}
 
 static LONG CALLBACK hwatch_hit(EXCEPTION_POINTERS* e)
 {
-    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_SINGLE_STEP || !(e->ContextRecord->Dr6 & 1))
+    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_SINGLE_STEP || !(e->ContextRecord->Dr6 & 15))
         return EXCEPTION_CONTINUE_SEARCH;
+    if (s_hbreak_n) {
+        for (int i = 0; i < s_hbreak_n; i++)
+            if (e->ContextRecord->Dr6 & (1u << i)) hbreak_hit(i);
+        e->ContextRecord->Dr6 = 0;
+        e->ContextRecord->EFlags |= 0x10000;        /* RF: go on with the instruction itself */
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    s_hwatch_seen = vm_read32(s_hwatch_ea);
+    s_hwatch_ctx = g_active_ctx;
+    s_hwatch_tid = GetCurrentThreadId();
     static volatile LONG n;
     if (InterlockedIncrement(&n) <= 400) {
         void* pc = (void*)e->ContextRecord->Rip;
@@ -421,11 +475,70 @@ static LONG CALLBACK hwatch_hit(EXCEPTION_POINTERS* e)
     return EXCEPTION_CONTINUE_EXECUTION;
 }
 
-static DWORD WINAPI hwatch_arm(LPVOID)
+/* The registers of one thread, from what is watched. */
+static void hwatch_set(CONTEXT* c)
 {
     extern uint8_t* vm_base;
+    if (s_hbreak_n) {
+        DWORD64* const dr[4] = { &c->Dr0, &c->Dr1, &c->Dr2, &c->Dr3 };
+        c->Dr7 &= ~0xFFFF00FFull;
+        for (int i = 0; i < s_hbreak_n; i++) {
+            *dr[i] = (DWORD64)ppu_host_function(s_hbreak[i]);
+            if (*dr[i]) c->Dr7 |= 1ull << (i * 2);           /* on, for execution */
+        }
+    } else {
+        c->Dr0 = (DWORD64)(vm_base + s_hwatch_ea);
+        c->Dr7 = (c->Dr7 & ~0xF0003ull) | 1 | (0xDull << 16);   /* on, for stores, four bytes */
+    }
+}
+
+/* A thread arms itself as it starts: one that lives a few milliseconds is over before the scan below sees it. */
+static volatile LONG s_hwatch_on;
+static void NTAPI hwatch_thread_start(PVOID, DWORD why, PVOID)
+{
+    if (why != DLL_THREAD_ATTACH || !s_hwatch_on) return;
+    CONTEXT c = {};
+    c.ContextFlags = CONTEXT_DEBUG_REGISTERS;
+    if (!GetThreadContext(GetCurrentThread(), &c)) return;
+    hwatch_set(&c);
+    SetThreadContext(GetCurrentThread(), &c);
+}
+#pragma comment(linker, "/INCLUDE:_tls_used")
+#pragma comment(linker, "/INCLUDE:hwatch_tls_entry")
+#pragma const_seg(".CRT$XLF")
+extern "C" const PIMAGE_TLS_CALLBACK hwatch_tls_entry = hwatch_thread_start;
+#pragma const_seg()
+
+/* A store the processor does not report is one Windows itself made for the program (a file read, a system call's
+ * result), or one through another mapping. This one looks at the value instead, and says where the last writer is. */
+static DWORD WINAPI hwatch_poll(LPVOID)
+{
+    int said = 0;
+    for (uint32_t was = vm_read32(s_hwatch_ea); said < 40; YieldProcessor()) {
+        const uint32_t v = vm_read32(s_hwatch_ea);
+        if (v == was) continue;
+        was = v;
+        HANDLE h = s_hwatch_tid ? OpenThread(THREAD_ALL_ACCESS, FALSE, s_hwatch_tid) : NULL;
+        CONTEXT c = {};
+        c.ContextFlags = CONTEXT_CONTROL | CONTEXT_DEBUG_REGISTERS;
+        if (h) { SuspendThread(h); GetThreadContext(h, &c); ResumeThread(h); CloseHandle(h); }
+        for (int i = 0; i < 2000 && s_hwatch_seen != v; i++) YieldProcessor();
+        if (s_hwatch_seen == v) continue;
+        const ppu_context* g = s_hwatch_ctx;
+        fprintf(stderr, "[HWATCH] 0x%08X became 0x%08X unreported: thread %lu at %p guest-fn=0x%08X lr=0x%08X dr7=%llX\n",
+                s_hwatch_ea, v, s_hwatch_tid, (void*)c.Rip, c.Rip ? ppu_prof_resolve_host((void*)c.Rip) : 0,
+                g ? (uint32_t)g->lr : 0, (unsigned long long)c.Dr7);
+        said++;
+    }
+    return 0;
+}
+
+static DWORD WINAPI hwatch_arm(LPVOID)
+{
     if (const char* from = getenv("ORIGINS_HWATCH_FROM")) Sleep((DWORD)(atof(from) * 1000));
     AddVectoredExceptionHandler(1, hwatch_hit);
+    s_hwatch_on = 1;
+    if (!s_hbreak_n) CreateThread(NULL, 0, hwatch_poll, NULL, 0, NULL);
     static DWORD done[1024];
     int ndone = 0;
     for (;; Sleep(20)) {                            /* and the threads started later */
@@ -442,8 +555,7 @@ static DWORD WINAPI hwatch_arm(LPVOID)
             c.ContextFlags = CONTEXT_DEBUG_REGISTERS;
             if (SuspendThread(h) != (DWORD)-1) {
                 if (GetThreadContext(h, &c)) {
-                    c.Dr0 = (DWORD64)(vm_base + s_hwatch_ea);
-                    c.Dr7 = (c.Dr7 & ~0xF0003ull) | 1 | (0xDull << 16);   /* on, for stores, four bytes */
+                    hwatch_set(&c);
                     if (SetThreadContext(h, &c)) done[ndone++] = t.th32ThreadID;
                 }
                 ResumeThread(h);
@@ -561,7 +673,14 @@ int main(int argc, char** argv)
 
     g_ps3_guest_caller = harness_guest_caller;
     CreateThread(NULL, 4u * 1024 * 1024, frame_clock, NULL, 0, NULL);
-    if (const char* w = getenv("ORIGINS_HWATCH")) {
+    if (const char* w = getenv("ORIGINS_HBREAK")) {
+        for (char* q = (char*)w; *q && s_hbreak_n < 4; q += *q == ',') {
+            const uint32_t a = (uint32_t)strtoul(q, &q, 16);
+            if (a) s_hbreak[s_hbreak_n++] = a;
+            else break;
+        }
+        if (s_hbreak_n) CreateThread(NULL, 0, hwatch_arm, NULL, 0, NULL);
+    } else if (const char* w = getenv("ORIGINS_HWATCH")) {
         s_hwatch_ea = (uint32_t)strtoul(w, NULL, 16);
         CreateThread(NULL, 0, hwatch_arm, NULL, 0, NULL);
     }
