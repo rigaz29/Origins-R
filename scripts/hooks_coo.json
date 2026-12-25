@@ -1,10 +1,13 @@
 {
-  "note": "ppu_lifter.py --insn-hooks: Chains of Olympus. The camera (*0x653830) keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp)",
+  "note": "ppu_lifter.py --insn-hooks: Chains of Olympus. The camera (*0x653830) keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp). origins_cheat_*: port/cheats.cpp",
   "hooks": [
     {"addr": "0x00201034", "fn": "origins_wide_f31", "note": "func_00201000: the corners of the near plane"},
     {"addr": "0x00201B20", "fn": "origins_wide_f30", "note": "func_00201AF0: the planes that things out of view are left out by"},
     {"addr": "0x00206CF0", "fn": "origins_wide_f1", "note": "func_00206C28: the projection again, its near plane moved"},
     {"addr": "0x0020A3B4", "fn": "origins_wide_f31", "note": "func_0020A2A0: the frame's projection, in 3D"},
-    {"addr": "0x0020A590", "fn": "origins_wide_f2", "note": "func_0020A2A0: the frame's projection"}
+    {"addr": "0x0020A590", "fn": "origins_wide_f2", "note": "func_0020A2A0: the frame's projection"},
+    {"addr": "0x00050B8C", "fn": "origins_cheat_hit", "note": "func_000508E8: a hit, before the health is lowered by f31"},
+    {"addr": "0x00150DE8", "fn": "origins_cheat_inventory", "note": "func_00150DE8: CDaxxInventoryComponent, each frame, before the meters get its numbers"},
+    {"addr": "0x00150F90", "fn": "origins_cheat_orbs", "note": "func_00150F90: r5 orbs of the kind r4 coming in"}
   ]
 }

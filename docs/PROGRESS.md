@@ -35,7 +35,9 @@
    middle, and so do menus and movies. Button pictures (`input.button_icons`, `port/button_icons.cpp`): the buttons the
    games show are those of the controller or keyboard in use (Xbox, Nintendo, keys), drawn at start over the eleven textures
    that hold every button of both games; the disc's packs were searched for them, so the quick time events' are among them.
-   To come: cheats, mods.
+   Cheats (`port/cheats.cpp`, all off by default, changed while playing): what hits on Kratos and his on enemies take, red orbs
+   picked up times 2 to 10, always 999,999 of them, infinite magic, and in Ghost of Sparta the fire of the blades. Tried in
+   the first fights of both games; bosses, falls and Thera's Bane as the story gives it are not tried. To come: mods.
 9. Release
 
 ## Found on the way

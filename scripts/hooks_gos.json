@@ -1,10 +1,15 @@
 {
-  "note": "ppu_lifter.py --insn-hooks: Ghost of Sparta. The camera keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp)",
+  "note": "ppu_lifter.py --insn-hooks: Ghost of Sparta. The camera keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp). origins_cheat_*: port/cheats.cpp",
   "hooks": [
     {"addr": "0x00300CFC", "fn": "origins_wide_f31", "note": "func_00300CC8: the corners of the near plane"},
     {"addr": "0x003017E8", "fn": "origins_wide_f30", "note": "func_003017B8: the planes that things out of view are left out by"},
     {"addr": "0x003069C8", "fn": "origins_wide_f1", "note": "func_00306900: the projection again, its near plane moved"},
     {"addr": "0x0030A08C", "fn": "origins_wide_f31", "note": "func_00309F78: the frame's projection, in 3D"},
-    {"addr": "0x0030A268", "fn": "origins_wide_f2", "note": "func_00309F78: the frame's projection"}
+    {"addr": "0x0030A268", "fn": "origins_wide_f2", "note": "func_00309F78: the frame's projection"},
+    {"addr": "0x000579F8", "fn": "origins_cheat_burn", "note": "func_000577D8: what burning takes this frame, in f31"},
+    {"addr": "0x000584A4", "fn": "origins_cheat_hit", "note": "func_00058160: a hit, before the health is lowered by f31"},
+    {"addr": "0x00219324", "fn": "origins_cheat_inventory", "note": "func_00219324: CDaxxInventoryComponent, each frame, before the meters get its numbers"},
+    {"addr": "0x001FDC60", "fn": "origins_cheat_fire", "note": "func_001FDC60: the fire of the blades, each frame"},
+    {"addr": "0x002194A8", "fn": "origins_cheat_orbs", "note": "func_002194A8: r5 orbs of the kind r4 coming in"}
   ]
 }

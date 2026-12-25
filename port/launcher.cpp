@@ -39,7 +39,7 @@ extern "C" const char* ps3_pad_key_name(int vk);   /* libs/input/cellPad.c */
 
 enum : unsigned { C_BG = 0x120A1C, C_SIDE = 0x0D0715, C_CARD = 0x1C1129, C_ROW = 0x2C1C42, C_LINE = 0x3B2556, C_TEXT = 0xF4EAD6,
                   C_MUTED = 0xBBA9C8, C_DIM = 0x7C6A8C, C_GOLD = 0xFFCC6A, C_RED = 0xE0604C };
-enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_SYSTEM, P_TROPHIES, P_N, P_KEYS = P_N, P_ALL };
+enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_SYSTEM, P_CHEATS, P_TROPHIES, P_N, P_KEYS = P_N, P_ALL };
 /* What an item does; its number says to what. */
 enum { I_PAGE, I_PLAY, I_OPTION, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_TROPHY };
 enum { WM_SHOWN = WM_APP + 1, WM_ENDED, WM_DISC };
@@ -199,7 +199,7 @@ static void button(D2D1_RECT_F r, const std::wstring& s, bool hot, bool gold = f
 
 static void draw_sidebar(void)
 {
-    static const char* const names[P_N] = { "Play", "Graphics", "Display", "Controls", "System", "Trophies" };
+    static const char* const names[P_N] = { "Play", "Graphics", "Display", "Controls", "System", "Cheats", "Trophies" };
     box(R(0, 0, SIDE, H), C_SIDE);
     text(L"Origins-R", s_f_title, R(28, 26, SIDE, 66), C_GOLD);
     for (int i = 0; i < P_N; i++) {
@@ -328,15 +328,20 @@ static float draw_link(float y, int what, const char* label, const std::wstring&
     return y + ROW;
 }
 
+static int page_tab(void)
+{
+    return s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS
+         : s_page == P_CHEATS ? OPT_CHEATS : OPT_SYSTEM;
+}
+
 static void draw_settings(void)
 {
-    static const char* const names[] = { "", "Graphics", "Display", "Controls", "System" };
+    static const char* const names[] = { "", "Graphics", "Display", "Controls", "System", "Cheats" };
     title(names[s_page]);
     const D2D1_RECT_F reset = R(X1 - 180, 30, X1 + 14, 62);
     float y = 82;
     if (s_page == P_CONTROLS) y = draw_link(y, I_KEYS, "Keyboard", tr("Which key is which button."), "Keys...");
-    y = draw_options(s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS
-                                                                                                             : OPT_SYSTEM, y);
+    y = draw_options(page_tab(), y);
     if (s_page == P_SYSTEM) {
         y = draw_options(OPT_LAUNCHER, y);
         const wchar_t* p = session_disc_path();
@@ -605,7 +610,7 @@ static void act(const Item& it, int by)
         break;
     case I_BACK: page(P_CONTROLS); break;
     case I_RESET: {
-        const int tab = s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS : OPT_SYSTEM;
+        const int tab = page_tab();
         for (int i = 0; i < origins_option_count(); i++) {
             const Option& o = *origins_option(i);
             if (o.tab == tab || (tab == OPT_SYSTEM && o.tab == OPT_LAUNCHER)) ps3_settings_change(o.section, o.key, o.def);

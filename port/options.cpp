@@ -36,6 +36,12 @@ static const char* const k_lang[] = { "auto", "en", "fr", "es" };
 static const char* const k_lang_n[] = { "Windows language", "English", "French", "Spanish" };
 static const char* const k_after[] = { "return", "close" };
 static const char* const k_after_n[] = { "Back to the launcher", "Close it too" };
+static const char* const k_taken[] = { "1", "0.5", "0.25", "0" };
+static const char* const k_taken_n[] = { "As in the game", "Half", "A quarter", "None" };
+static const char* const k_dealt[] = { "1", "2", "5", "kill" };
+static const char* const k_dealt_n[] = { "As in the game", "2x", "5x", "One hit" };
+static const char* const k_gain[] = { "1", "2", "3", "5", "10" };
+static const char* const k_gain_n[] = { "As in the game", "2x", "3x", "5x", "10x" };
 static const char* const k_uilang[] = { "auto", "en", "id" };
 static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa Indonesia" };
 
@@ -97,6 +103,20 @@ static const Option k_options[] = {
       "No sound while another program's window is in front. The game runs on.", SWITCH },
     { OPT_SYSTEM, "trophies", "notices", "on", 0, "Trophy notices",
       "A notice over the game when a trophy is earned. Without it they are earned all the same.", SWITCH },
+
+    { OPT_CHEATS, "cheats", "damage_taken", "1", 0, "Damage Kratos takes",
+      "None is infinite health. Deep falls and some scripted ends still kill.", LIST(k_taken, k_taken_n) },
+    { OPT_CHEATS, "cheats", "damage_dealt", "1", 0, "Damage Kratos deals",
+      "To enemies. With one hit, bosses take 5x, so that their fights run in order.", LIST(k_dealt, k_dealt_n) },
+    { OPT_CHEATS, "cheats", "orbs_gain", "1", 0, "Red orbs picked up",
+      "Each red orb that comes in counts for more.", LIST(k_gain, k_gain_n) },
+    { OPT_CHEATS, "cheats", "max_orbs", "off", 0, "Always 999,999 red orbs",
+      "Buy every upgrade. The orbs stay in the save once the game is saved.", SWITCH },
+    { OPT_CHEATS, "cheats", "infinite_magic", "off", 0, "Infinite magic",
+      "Spells cost nothing. Kratos has to have one first.", SWITCH },
+    { OPT_CHEATS, "cheats", "infinite_fire", "off", 0, "Infinite Thera's Bane",
+      "Ghost of Sparta: the fire of the blades does not run out.", SWITCH },
+
     { OPT_LAUNCHER, "launcher", "after", "return", 0, "After the game", "What the launcher does once a game is closed.",
       LIST(k_after, k_after_n) },
 };
@@ -122,7 +142,7 @@ const char* origins_option_name(const Option& o, int value) { return o.names ? o
 
 const char* origins_option_tab(int tab)
 {
-    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System", "Trophies" };
+    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System", "Cheats", "Trophies" };
     return names[tab];
 }
 

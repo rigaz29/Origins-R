@@ -455,3 +455,66 @@ msgstr "Xbox"
 
 msgid "Nintendo"
 msgstr "Nintendo"
+
+msgid "Cheats"
+msgstr "Cheat"
+
+msgid "Damage Kratos takes"
+msgstr "Damage yang diterima Kratos"
+
+msgid "None is infinite health. Deep falls and some scripted ends still kill."
+msgstr "Nol berarti nyawa tak terbatas. Jatuh ke jurang dan sebagian adegan tetap mematikan."
+
+msgid "As in the game"
+msgstr "Bawaan game"
+
+msgid "Half"
+msgstr "Setengah"
+
+msgid "A quarter"
+msgstr "Seperempat"
+
+msgid "None"
+msgstr "Nol"
+
+msgid "Damage Kratos deals"
+msgstr "Damage dari Kratos"
+
+msgid "To enemies. With one hit, bosses take 5x, so that their fights run in order."
+msgstr "Kepada musuh. Dengan sekali pukul, bos menerima 5x agar pertarungannya tetap urut."
+
+msgid "One hit"
+msgstr "Sekali pukul"
+
+msgid "Red orbs picked up"
+msgstr "Orb merah yang didapat"
+
+msgid "Each red orb that comes in counts for more."
+msgstr "Setiap orb merah yang masuk dihitung lebih banyak."
+
+msgid "Always 999,999 red orbs"
+msgstr "Selalu 999.999 orb merah"
+
+msgid "Buy every upgrade. The orbs stay in the save once the game is saved."
+msgstr "Beli semua upgrade. Orb ikut tersimpan bila permainan disimpan."
+
+msgid "Infinite magic"
+msgstr "Sihir tak terbatas"
+
+msgid "Spells cost nothing. Kratos has to have one first."
+msgstr "Sihir tidak memakan biaya. Kratos harus sudah punya sihirnya."
+
+msgid "Infinite Thera's Bane"
+msgstr "Thera's Bane tak terbatas"
+
+msgid "Ghost of Sparta: the fire of the blades does not run out."
+msgstr "Ghost of Sparta: api di pedang tidak habis."
+
+msgid "3x"
+msgstr "3x"
+
+msgid "5x"
+msgstr "5x"
+
+msgid "10x"
+msgstr "10x"
