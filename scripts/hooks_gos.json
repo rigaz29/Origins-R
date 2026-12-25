@@ -1,0 +1,10 @@
+{
+  "note": "ppu_lifter.py --insn-hooks: Ghost of Sparta. The camera keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp)",
+  "hooks": [
+    {"addr": "0x00300CFC", "fn": "origins_wide_f31", "note": "func_00300CC8: the corners of the near plane"},
+    {"addr": "0x003017E8", "fn": "origins_wide_f30", "note": "func_003017B8: the planes that things out of view are left out by"},
+    {"addr": "0x003069C8", "fn": "origins_wide_f1", "note": "func_00306900: the projection again, its near plane moved"},
+    {"addr": "0x0030A08C", "fn": "origins_wide_f31", "note": "func_00309F78: the frame's projection, in 3D"},
+    {"addr": "0x0030A268", "fn": "origins_wide_f2", "note": "func_00309F78: the frame's projection"}
+  ]
+}

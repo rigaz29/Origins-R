@@ -431,3 +431,9 @@ msgstr "Kotak"
 
 msgid "Triangle"
 msgstr "Segitiga"
+
+msgid "Ultrawide"
+msgstr "Ultrawide"
+
+msgid "On a screen or window wider than 16:9 the scene fills it. Menus and movies stay in the middle."
+msgstr "Di layar atau jendela yang lebih lebar dari 16:9, adegan memenuhi layar. Menu dan film tetap di tengah."

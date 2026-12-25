@@ -20,8 +20,8 @@ static const char* const k_aniso[] = { "game", "2", "4", "8", "16" };
 static const char* const k_aniso_n[] = { "As the games set it", "2x", "4x", "8x", "16x" };
 static const char* const k_mode[] = { "windowed", "borderless" };
 static const char* const k_mode_n[] = { "Windowed", "Borderless fullscreen" };
-static const char* const k_size[] = { "1280x720", "1600x900", "1920x1080", "2560x1440", "3840x2160" };
-static const char* const k_size_n[] = { "1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1440", "3840 x 2160" };
+static const char* const k_size[] = { "1280x720", "1600x900", "1920x1080", "2560x1080", "2560x1440", "3440x1440", "3840x2160" };
+static const char* const k_size_n[] = { "1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1080", "2560 x 1440", "3440 x 1440", "3840 x 2160" };
 static const char* const k_fps[] = { "off", "title", "overlay" };
 static const char* const k_fps_n[] = { "Off", "In the title bar", "On screen" };
 static const char* const k_dev[] = { "auto", "pad", "keyboard" };
@@ -67,6 +67,8 @@ static const Option k_options[] = {
       "Borderless covers the whole screen. F11 switches it too.", LIST(k_mode, k_mode_n) },
     { OPT_DISPLAY, "display", "window_size", "1280x720", 1, "Window size",
       "In windowed mode. The window can also be dragged to any size.", LIST(k_size, k_size_n) },
+    { OPT_DISPLAY, "display", "ultrawide", "off", 1, "Ultrawide",
+      "On a screen or window wider than 16:9 the scene fills it. Menus and movies stay in the middle.", SWITCH },
     { OPT_DISPLAY, "display", "vsync", "on", 0, "VSync",
       "Wait for the display's refresh: no tearing.", SWITCH },
     { OPT_DISPLAY, "display", "show_fps", "title", 0, "Frame rate display",

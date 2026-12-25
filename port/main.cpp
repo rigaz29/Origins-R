@@ -92,6 +92,7 @@ void     cellGcm_fifo_kick_wait(unsigned ms); /* idle wait, woken by a kick */
 extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title);
 extern "C" void rsx_d3d12_backend_open_on(int x, int y);
 extern "C" void rsx_d3d12_backend_window_thread(int on);   /* before init */
+extern "C" void origins_wide_start(void);   /* ultrawide.cpp, before init too */
 extern "C" int  cellSail_playing(void);
 extern "C" void ps3_audio_quiet(int on);
 extern "C" void ps3_pad_filter_read(void);
@@ -183,6 +184,7 @@ static DWORD WINAPI frame_clock(LPVOID)
     if (!title || !*title) title = "Origins-R";
 
     /* Not this thread's: held by the title bar, it would hold the game. */
+    origins_wide_start();
     rsx_d3d12_backend_window_thread(1);
     int rsx_ok = (rsx_backend_init(DISPLAY_WIDTH, DISPLAY_HEIGHT, title) == 0);
     fprintf(stderr, "[rsx] %s backend init %s\n", RSX_BACKEND_NAME,
@@ -447,7 +449,8 @@ static DWORD WINAPI hang_watchdog(LPVOID arg)
 
 /* ORIGINS_HWATCH=<hex ea>: every store into the four bytes there, whoever makes it (lifted code, a worker running SPU
  * code, the libraries), by the processor's own watchpoint. Needs no build of its own, and costs nothing in between.
- * ORIGINS_HWATCH_FROM=<seconds> arms it later: a heap address belongs to many things in turn. */
+ * ORIGINS_HWATCH_FROM=<seconds> arms it later: a heap address belongs to many things in turn. ORIGINS_HWATCH_READS=1: loads
+ * from there too. */
 extern "C" uint32_t ppu_prof_resolve_host(void* ra);
 extern "C" PPU_THREAD_LOCAL ppu_context* g_active_ctx;
 static uint32_t s_hwatch_ea;
@@ -540,7 +543,8 @@ static void hwatch_set(CONTEXT* c)
         }
     } else {
         c->Dr0 = (DWORD64)(vm_base + s_hwatch_ea);
-        c->Dr7 = (c->Dr7 & ~0xF0003ull) | 1 | (0xDull << 16);   /* on, for stores, four bytes */
+        static const int reads = getenv("ORIGINS_HWATCH_READS") != NULL;
+        c->Dr7 = (c->Dr7 & ~0xF0003ull) | 1 | ((reads ? 0xFull : 0xDull) << 16);   /* on, for stores, four bytes */
     }
 }
 

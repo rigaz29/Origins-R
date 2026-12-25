@@ -75,6 +75,7 @@ add_executable(Origins-R
     port/stall_log.cpp
     port/stubs.cpp
     port/options.cpp
+    port/ultrawide.cpp
     port/game_menu.cpp
     port/i18n.cpp
     port/trophies.cpp

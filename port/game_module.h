@@ -10,7 +10,7 @@
 #include <stdint.h>
 
 /* A DLL built for another number is refused. Change it when a list below or a structure they share changes. */
-#define GAME_MODULE_ABI 1
+#define GAME_MODULE_ABI 2
 
 /* The program's functions. In the DLL each is one jump through the table. */
 #define GAME_MODULE_FUNCS(X)                                                                                                  \
@@ -18,6 +18,7 @@
     X(spu_begin_image) X(spu_drain_call) X(spu_halt) X(spu_ijmp_shadow) X(spu_img_restore) X(spu_indirect_branch)             \
     X(spu_overlay_register_region) X(spu_rchcnt) X(spu_rdch) X(spu_register_function) X(spu_stop)                             \
     X(spu_workload_register_img) X(spu_wrch)                                                                                  \
+    X(origins_wide_f1) X(origins_wide_f2) X(origins_wide_f30) X(origins_wide_f31)                                             \
     X(vm_read8) X(vm_read16) X(vm_read32) X(vm_read64) X(vm_write8) X(vm_write16) X(vm_write32) X(vm_write64)
 
 /* The C runtime's, called by name. */
