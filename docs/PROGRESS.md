@@ -35,8 +35,11 @@ What these games do that the runtime did not cope with, all in ps3recomp:
   order the pictures are shown in, not the order they are stored in: with the latter up to two in five were never shown.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
 - When the picture stands still for 300 ms the log says where every thread was (`[stall]`, port/stall_log.cpp), and shorter
-  gaps and slow stretches get a line with the time. `tools/stalls.py` shows them with function names. Open: a freeze of
-  seconds in Ghost of Sparta that a player saw, and that two scripted runs of four minutes did not have.
+  gaps and slow stretches get a line with the time. `tools/stalls.py` shows them with function names.
+- Ghost of Sparta draws its scenes in strips without indices. Written out corner by corner, 256 bytes each, they filled
+  the frame's 96 MB of vertices in its opening scene; the draws after that were lost, the copy to the screen last, and
+  the picture stood still for 3 s at 60 fps with the game going on behind it. The GPU reads the game's own vertices now,
+  as it did for draws with indices, and a full buffer is said in the log.
 - `graphics.shader_wait` is `full` here: a draw waits for its shader. Left out until it was built, objects blinked away for
   a few frames the first time an effect or light touched them. The waits were stutter in turn, 40-350 ms each, so all the
   shaders are built before the first start (port/shader_build.cpp): the two games and the menu have 41, all in
