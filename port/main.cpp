@@ -16,6 +16,7 @@
  * names over pthreads and mmap, so the call sites below are written once. */
 #include "win32_compat.h"
 #include "ps3emu/ps3_settings.h"
+#include "shader_build.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -595,7 +596,7 @@ static void load_settings(void)
 
     /* A draw whose shader is still being built waits for it. Left out until then, as the runtime has it by default, a
      * character or a piece of the scene blinked away for a few frames the first time some light or effect touched it.
-     * These two games have few programs: from an empty cache to the first fight, about a second of waiting in all. */
+     * Nearly none has to: they are built before the first start (shader_build.cpp). */
     ps3_settings_default("graphics", "shader_wait", "full");
     if (!strcmp(ps3_settings_str("graphics", "shader_wait", "D3D12_SHADER_WAIT", "off"), "full"))
         env_default("D3D12_ASYNC_WAIT_MS", "2000");     /* the blended ones too */
@@ -636,6 +637,7 @@ int main(int argc, char** argv)
         if (!strcmp(argv[i], "--game"))     game = argv[++i];
         else if (!strcmp(argv[i], "--elf")) elf = argv[++i];
     }
+    const bool build_shaders = argc > 1 && !strcmp(argv[1], "--build-shaders");
     const int program = origins_program_index(game);
     ppu_vfs_root = getenv("PS3_VFS_ROOT");
     char elf_buf[1100];
@@ -649,9 +651,11 @@ int main(int argc, char** argv)
     }
     load_settings();
     title_environment(program);
+    if (build_shaders) return origins_build_shaders(ppu_vfs_root, getenv("ORIGINS_ELF_DIR"));
     timeBeginPeriod(1);                 /* the default granularity, ~15.6 ms, stretches every shorter wait */
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
     printf("=== Origins-R: %s ===\n", game);
+    origins_shaders_ready();
 
     if (!game_module_load(game)) return 1;
     if (!alloc_guest_vm()) {

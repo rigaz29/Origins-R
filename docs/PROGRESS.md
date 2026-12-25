@@ -20,7 +20,8 @@
 
 What these games do that the runtime did not cope with, all in ps3recomp:
 
-- Vertex programs branch on `SET_TRANSFORM_BRANCH_BITS` (BRB): a shader for each value of the bits a program tests.
+- Vertex programs branch on `SET_TRANSFORM_BRANCH_BITS` (BRB), which says what lights are on. The shader reads the bits as
+  it runs. With them compiled in, each set of lights was one more shader, met in play.
 - Triangle strips go on through all the `DRAW_ARRAYS` entries of one BEGIN/END, 256 vertices each.
 - `FRONT_FACE` is never set: the reset value is counter-clockwise.
 - `cellAudioSetNotifyEventQueue` for a queue `CreateNotifyEventQueue` made must not give it a second event a block.
@@ -34,4 +35,6 @@ What these games do that the runtime did not cope with, all in ps3recomp:
   order the pictures are shown in, not the order they are stored in: with the latter up to two in five were never shown.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
 - `graphics.shader_wait` is `full` here: a draw waits for its shader. Left out until it was built, objects blinked away for
-  a few frames the first time an effect or light touched them.
+  a few frames the first time an effect or light touched them. The waits were stutter in turn, 40-350 ms each, so all the
+  shaders are built before the first start (port/shader_build.cpp): the two games and the menu have 41, all in
+  `data/common/shaders` and the ELFs, and they take two seconds, again only for a new build or graphics driver.
