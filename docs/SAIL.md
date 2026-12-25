@@ -17,7 +17,8 @@ frame got last, +0xD08/+0xD10 first and last PTS, +0xD18 length, +0xD3C the volu
 - Sound: 256 float samples a block at 48 kHz, added to the game's audio port with `cellAudioAdd2chData`, `Add6chData` or
   `AddData` by the format's channel count (+1; the rate is at +4). A track for each language, one sound adapter each: the
   game reads all six and uses the one it chose. Then `cellSailSoundAdapterUpdateAvSync(self, tag, port timestamp)`.
-- Picture: `cellSailGraphicsAdapterGetFormat` gives the surface type at +0 (1 or 3), width +4, height +6. Then
+- Picture: `cellSailGraphicsAdapterGetFormat` gives the surface type at +0 (1 RGBA; 3 is taken for YUV420, as cellVdec
+  numbers them; the games ask for 1, and their texture's remap, 0xAA93, is for that byte order), width +4, height +6. Then
   `cellSailGraphicsAdapterUpdateAvSync(self, tag, last flip time)`.
 - `cellSailPlayerSetParameter(self, 0, params)` describes the picture, not memory: 2, 1280, 720 at +8, and the display's
   size at +0x30/+0x34 and +0x40/+0x44. The memory for the frames comes from the game's allocator (PlayerInitialize2).
