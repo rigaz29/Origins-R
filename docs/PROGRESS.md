@@ -29,3 +29,5 @@ What these games do that the runtime did not cope with, all in ps3recomp:
   no profile yet. Told it had loaded, they read an empty buffer as the profile: every volume 0, no sound but the movies',
   and the zeros saved with the next profile.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
+- `graphics.shader_wait` is `full` here: a draw waits for its shader. Left out until it was built, objects blinked away for
+  a few frames the first time an effect or light touched them.

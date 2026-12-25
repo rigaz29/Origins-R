@@ -592,6 +592,13 @@ static void load_settings(void)
     }
     ps3_settings_load(path);
     if (!ps3_settings_str("display", "window_size", NULL, NULL)) ps3_settings_override("display", "window_size", "1280x720");
+
+    /* A draw whose shader is still being built waits for it. Left out until then, as the runtime has it by default, a
+     * character or a piece of the scene blinked away for a few frames the first time some light or effect touched it.
+     * These two games have few programs: from an empty cache to the first fight, about a second of waiting in all. */
+    ps3_settings_default("graphics", "shader_wait", "full");
+    if (!strcmp(ps3_settings_str("graphics", "shader_wait", "D3D12_SHADER_WAIT", "off"), "full"))
+        env_default("D3D12_ASYNC_WAIT_MS", "2000");     /* the blended ones too */
 }
 
 static void title_environment(int program)
