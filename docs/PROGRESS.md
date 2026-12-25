@@ -17,10 +17,12 @@
    check: the story past "Ruins of Atlantis", the other challenges.
 7. **Accuracy and speed**: under way. Four scenes compared with RPCS3 from the same saves (both games' first save points,
    the Atlantis and Hades arenas): the mean colour is the same to within one step of 255, what differs is what moves.
-   Frame times at 1280x720 on an RX 6700 XT and an i5-12400F: 59.94 pictures a second in a fight in each game and in an
-   arena, no frame over 17 ms, the GPU busy 4-6 ms of each. With an empty shader cache: no draw skipped, the longest
-   frame 64 ms, once, as the level starts. In some runs single frames of 20-30 ms, and in one two of 0.1 s, came at
-   other places each time and not in the repeat; their cause is not known. To check: scenes with many creatures, higher resolutions.
+   Frame times on an RX 6700 XT and an i5-12400F, in a 1280x720 window, 28 s of the first fight of each game and 14 s of
+   an arena with four creatures: 59.9 pictures a second and no frame over 17 ms at the games' own 1920x1080, the GPU
+   busy 4-6 ms of each; at 3840x2160 (`D3D12_RENDER_SCALE=2`) 59.9 too, the GPU 8-12 ms, single frames of 20-25 ms.
+   With an empty shader cache: no draw skipped, the longest frame 64 ms, once, as the level starts. Measure on a quiet
+   PC: with another game running beside it, frames of 20-30 ms and a few of 0.1 s come at other places each time. One
+   4K run had a frame of 0.2 s on the GPU, its window minimised; it did not come back in the repeat.
 8. PC features
 9. Release
 
