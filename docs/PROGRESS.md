@@ -4,8 +4,8 @@
 2. **Lift and build**: done. The executable and the three game modules build and link.
 3. **Menu**: done. It draws, takes input and starts either game, which comes up at its own first screen.
 4. **Chains of Olympus to gameplay**: under way. New Game runs through the first movie into "The Shores of Attica": Kratos
-   fights, the HUD, hit counter, red orbs, tutorials and sound work. To check: the rest of the level, saving and loading, a
-   comparison with RPCS3.
+   fights, the HUD, hit counter, red orbs, tutorials and sound work. Saving works, and Load Game comes back at the save
+   point. To check: the rest of the level, a comparison with RPCS3 (the light at the first save point looks strong).
 5. **Movies (cellSail)**: under way. H.264 and ATRAC3+ from PAMF play at the right speed, with subtitles on time. To check:
    the sound by ear, languages, skipping, repeat and pause, every movie on the disc.
 6. **Ghost of Sparta to gameplay**: under way. New Game runs through the first movie into "Atlantis" and its first fight,
