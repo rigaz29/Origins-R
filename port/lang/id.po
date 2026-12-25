@@ -437,3 +437,21 @@ msgstr "Ultrawide"
 
 msgid "On a screen or window wider than 16:9 the scene fills it. Menus and movies stay in the middle."
 msgstr "Di layar atau jendela yang lebih lebar dari 16:9, adegan memenuhi layar. Menu dan film tetap di tengah."
+
+msgid "Button pictures"
+msgstr "Gambar tombol"
+
+msgid "In the games: those of the controller or keyboard last used, or always the same."
+msgstr "Di dalam game: mengikuti perangkat yang terakhir dipakai, atau selalu sama."
+
+msgid "The device in use"
+msgstr "Sesuai perangkat yang dipakai"
+
+msgid "PlayStation"
+msgstr "PlayStation"
+
+msgid "Xbox"
+msgstr "Xbox"
+
+msgid "Nintendo"
+msgstr "Nintendo"

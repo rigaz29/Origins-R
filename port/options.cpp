@@ -30,6 +30,8 @@ static const char* const k_dz[] = { "0.10", "0.15", "0.20", "0.24", "0.30", "0.3
 static const char* const k_dz_n[] = { "10%", "15%", "20%", "24%", "30%", "35%", "40%" };
 static const char* const k_enter[] = { "cross", "circle" };
 static const char* const k_enter_n[] = { "Cross", "Circle" };
+static const char* const k_icons[] = { "auto", "playstation", "xbox", "nintendo", "keyboard" };
+static const char* const k_icons_n[] = { "The device in use", "PlayStation", "Xbox", "Nintendo", "Keyboard" };
 static const char* const k_lang[] = { "auto", "en", "fr", "es" };
 static const char* const k_lang_n[] = { "Windows language", "English", "French", "Spanish" };
 static const char* const k_after[] = { "return", "close" };
@@ -78,6 +80,9 @@ static const Option k_options[] = {
 
     { OPT_CONTROLS, "input", "device", "auto", 1, "Device",
       "Which devices play the games. With the first, either one does at any time.", LIST(k_dev, k_dev_n) },
+    { OPT_CONTROLS, "input", "button_icons", "auto", 0, "Button pictures",
+      "In the games: those of the controller or keyboard last used, or always the same.",
+      LIST(k_icons, k_icons_n) },
     { OPT_CONTROLS, "input", "vibration", "on", 0, "Vibration", "Controller rumble.", SWITCH },
     { OPT_CONTROLS, "input", "deadzone", "0.24", 0, "Stick dead zone",
       "How far a stick moves before it counts.", LIST(k_dz, k_dz_n) },

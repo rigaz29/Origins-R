@@ -32,7 +32,10 @@
    after a restart of Windows, and comes back when a game is closed or fails. Ultrawide (`display.ultrawide`): the
    camera's aspect is widened wherever the games read it (`scripts/hooks_coo.json`, `hooks_gos.json`,
    `port/ultrawide.cpp`), so the scene fills the screen and nothing is missing at its sides; what is flat stays 16:9 in the
-   middle, and so do menus and movies. To come: button pictures, cheats, mods.
+   middle, and so do menus and movies. Button pictures (`input.button_icons`, `port/button_icons.cpp`): the buttons the
+   games show are those of the controller or keyboard in use (Xbox, Nintendo, keys), drawn at start over the eleven textures
+   that hold every button of both games; the disc's packs were searched for them, so the quick time events' are among them.
+   To come: cheats, mods.
 9. Release
 
 ## Found on the way
