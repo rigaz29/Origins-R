@@ -5,7 +5,7 @@
 3. **Menu**: done. It draws, takes input and starts either game, which comes up at its own first screen.
 4. **Chains of Olympus to gameplay**: under way. New Game runs through the first movie into "The Shores of Attica": Kratos
    fights, the HUD, hit counter, red orbs, tutorials and sound work. Saving works, and Load Game comes back at the save
-   point. To check: the rest of the level, a comparison with RPCS3 (the light at the first save point looks strong).
+   point. To check: the rest of the level.
 5. **Movies (cellSail)**: done. All 59 decode to the end with every picture and every sound track (`tools/movies.py`); each
    game's opening movie was also played in full in the game, no picture late. English, French and Spanish are what this
    disc has, and each picks its own sound track; German and Italian get English. Skipping works as on the console, once
@@ -14,8 +14,9 @@
    button prompts included, on to "Ruins of Atlantis"; saving to a slot of one's choice and loading work. The extras were
    tried with a profile marked as finished: the combat arena in all six places, each with a fight, all eight costumes, a
    New Game in one of them, a Challenge of the Gods, the Temple of Zeus, the galleries, and skipping the first movie. To
-   check: the story past "Ruins of Atlantis", the other challenges, a comparison of the arenas with RPCS3.
-7. Accuracy and speed
+   check: the story past "Ruins of Atlantis", the other challenges.
+7. **Accuracy and speed**: under way. Four scenes compared with RPCS3 from the same saves (both games' first save points,
+   the Atlantis and Hades arenas): the mean colour is the same to within one step of 255, what differs is what moves.
 8. PC features
 9. Release
 
@@ -41,6 +42,9 @@ What these games do that the runtime did not cope with, all in ps3recomp:
   finished game, its other bits the costumes and galleries, and the words at +8 the arenas. The Legionnaire and the Forest,
   downloads on the PSP, come with the disc: `0x11AEB0` always says they are there. To try them, change a copy of the
   saves (`PS3_HDD0_ROOT`), never the player's own.
+- The glow pass reads the depth buffer as a colour texture with the stencil in alpha (remap `0xAA93`): what is marked there
+  glows more. Without the remap it read the depth's top byte, everything counted as marked, and the scenes were up to 13%
+  too bright. A save made here loads in RPCS3, which is how the comparisons are made.
 - A movie's program stream gives a time only to the first picture that starts in a packet. The next one's follows from the
   order the pictures are shown in, not the order they are stored in: with the latter up to two in five were never shown.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
