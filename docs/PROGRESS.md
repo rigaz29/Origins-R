@@ -6,8 +6,10 @@
 4. **Chains of Olympus to gameplay**: under way. New Game runs through the first movie into "The Shores of Attica": Kratos
    fights, the HUD, hit counter, red orbs, tutorials and sound work. Saving works, and Load Game comes back at the save
    point. To check: the rest of the level, a comparison with RPCS3 (the light at the first save point looks strong).
-5. **Movies (cellSail)**: under way. H.264 and ATRAC3+ from PAMF play at the right speed, with subtitles on time. To check:
-   the sound by ear, languages, skipping, repeat and pause, every movie on the disc.
+5. **Movies (cellSail)**: done. All 59 decode to the end with every picture and every sound track (`tools/movies.py`); each
+   game's opening movie was also played in full in the game, no picture late. English, French and Spanish are what this
+   disc has, and each picks its own sound track; German and Italian get English. Skipping works as on the console, once
+   the game is finished (tried in Chains of Olympus). Later movies have not been reached in play yet.
 6. **Ghost of Sparta to gameplay**: under way. New Game runs through the first movie into "Atlantis" and its first fight,
    button prompts included. To check: the same as for Chains of Olympus, the arena and the bonus costumes.
 7. Accuracy and speed
@@ -28,6 +30,8 @@ What these games do that the runtime did not cope with, all in ps3recomp:
 - `cellSaveDataAutoLoad2` fails with `ERROR_PARAM` when the stat callback answers 2, which is how these games say there is
   no profile yet. Told it had loaded, they read an empty buffer as the profile: every volume 0, no sound but the movies',
   and the zeros saved with the next profile.
+- A movie's program stream gives a time only to the first picture that starts in a packet. The next one's follows from the
+  order the pictures are shown in, not the order they are stored in: with the latter up to two in five were never shown.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
 - `graphics.shader_wait` is `full` here: a draw waits for its shader. Left out until it was built, objects blinked away for
   a few frames the first time an effect or light touched them.

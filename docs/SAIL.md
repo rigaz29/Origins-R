@@ -34,4 +34,6 @@ frame got last, +0xD08/+0xD10 first and last PTS, +0xD18 length, +0xD3C the volu
   left at the end are deleted into the main one: a wrong clock ends in a broken heap, a minute later and far away. The
   game itself never leaves any: they end before the movie does, and a skip runs the list to its end first. A movie cut
   short with `SAIL_MAX_SECS` can: in Chains of Olympus's first, 4 seconds is between two of them.
-- A movie can be skipped once it has been seen in a finished game (`0x276BAC`), not on a first New Game.
+- A movie can be skipped with X in a finished game, not on a first New Game (`0x276BAC`): bit 0 of the profile's flags,
+  +0x20 of the settings object at `[0x6549F4]` and the first word of the profile's `SYS-DATA`, little-endian.
+- The sound track by language, Chains of Olympus: 0 English, 1 French, 5 Spanish of 6; Ghost of Sparta: 0, 1 and 7 of 8.
