@@ -4,7 +4,7 @@
     python tools/window_shot.py <folder> [seconds ...]     default: one, now
 
 Waits until each of the given seconds after its start, and writes <folder>/shot-<seconds>.png. With two copies running, SHOT_TITLE names
-the one to look at by a part of its window title. Pictures of the game stay out of the repository (scripts/check_repo.py).
+the one to look at by a part of its window title, or SHOT_PID by its process id (origins.py run prints it). Pictures of the game stay out of the repository (scripts/check_repo.py).
 """
 import ctypes
 import os
@@ -44,7 +44,8 @@ def port_window():
                 u.GetClientRect(hwnd, ctypes.byref(r))
                 name = ctypes.create_unicode_buffer(256)
                 u.GetWindowTextW(hwnd, name, 256)
-                if r.right > 200 and os.environ.get("SHOT_TITLE", "") in name.value:
+                if r.right > 200 and os.environ.get("SHOT_TITLE", "") in name.value and \
+                        os.environ.get("SHOT_PID", str(pid.value)) == str(pid.value):
                     found.append((hwnd, r.right, r.bottom))
             k.CloseHandle(wintypes.HANDLE(h))
         return True

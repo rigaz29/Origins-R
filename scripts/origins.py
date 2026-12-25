@@ -600,6 +600,12 @@ def cmd_run(args):
     disc()
     os.makedirs(LOGS, exist_ok=True)
     log = os.path.join(LOGS, "%s-%s.log" % (datetime.datetime.now().strftime("%Y%m%d-%H%M%S"), args.program))
+    for n in range(2, 10):                      # another run may have started in the same second
+        try:
+            open(log, "xb").close()
+            break
+        except FileExistsError:
+            log = re.sub(r"(-\d)?\.log$", "-%d.log" % n, log)
     env = run_env(args.verbose)
     env["ORIGINS_SUPERVISED"] = "1"
     for e in args.env:
@@ -611,6 +617,7 @@ def cmd_run(args):
     with open(log, "wb") as f:
         while True:
             p = subprocess.Popen([exe, "--game", prog] + args.extra, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
+            say("pid: %d" % p.pid)
             try:
                 rc = p.wait(max(0.1, end - time.monotonic()) if end else None) & 0xFFFFFFFF
             except subprocess.TimeoutExpired:

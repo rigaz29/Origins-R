@@ -11,7 +11,10 @@
    disc has, and each picks its own sound track; German and Italian get English. Skipping works as on the console, once
    the game is finished (tried in Chains of Olympus). Later movies have not been reached in play yet.
 6. **Ghost of Sparta to gameplay**: under way. New Game runs through the first movie into "Atlantis" and its first fight,
-   button prompts included. To check: the same as for Chains of Olympus, the arena and the bonus costumes.
+   button prompts included, on to "Ruins of Atlantis"; saving to a slot of one's choice and loading work. The extras were
+   tried with a profile marked as finished: the combat arena in all six places, each with a fight, all eight costumes, a
+   New Game in one of them, a Challenge of the Gods, the Temple of Zeus, the galleries, and skipping the first movie. To
+   check: the story past "Ruins of Atlantis", the other challenges, a comparison of the arenas with RPCS3.
 7. Accuracy and speed
 8. PC features
 9. Release
@@ -34,6 +37,10 @@ What these games do that the runtime did not cope with, all in ps3recomp:
 - `cellSaveDataListSave2` and `ListLoad2` show the saves, one at a time over the picture (up and down between them, the
   title's new save among them), and the player picks. Before that each press at a save point wrote over the only save.
   After loading, a save point answers only once Kratos has left its light and come back.
+- What is unlocked in Ghost of Sparta is in the profile's `SYS-DATA`, little-endian: bit 0 of the first word is the
+  finished game, its other bits the costumes and galleries, and the words at +8 the arenas. The Legionnaire and the Forest,
+  downloads on the PSP, come with the disc: `0x11AEB0` always says they are there. To try them, change a copy of the
+  saves (`PS3_HDD0_ROOT`), never the player's own.
 - A movie's program stream gives a time only to the first picture that starts in a packet. The next one's follows from the
   order the pictures are shown in, not the order they are stored in: with the latter up to two in five were never shown.
 - A viewport with a depth scale of 0 and an offset of 1 is a real setting: the sky at the far end.
