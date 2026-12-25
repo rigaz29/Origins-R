@@ -66,16 +66,7 @@ static int rows(int tab, const Option* out[MAX_ROWS])
 static int value_of(const Option& o)
 {
     if (!strcmp(o.key, "mode")) return rsx_d3d12_backend_borderless();   /* F11 changes it too */
-    if (!o.names) return ps3_settings_bool(o.section, o.key, NULL, !strcmp(o.def, "on"));
-    const char* v = ps3_settings_str(o.section, o.key, NULL, o.def);
-    for (int i = 0; i < o.n; i++)
-        if (ps3_settings_ieq(o.values[i], v)) return i;
-    char *end, *e;
-    const double d = strtod(v, &end);
-    if (end != v && !*end)   /* 0.240 for 0.24 */
-        for (int i = 0; i < o.n; i++)
-            if (fabs(strtod(o.values[i], &e) - d) < 1e-6 && e != o.values[i] && !*e) return i;
-    return -1;
+    return origins_option_value(o);
 }
 
 static void change(const Option& o, int by, int round)
@@ -454,7 +445,7 @@ static void paint(Canvas& c)
         }
         const int v = value_of(o);
         const std::wstring vs = wide(v < 0 ? ps3_settings_str(o.section, o.key, NULL, o.def)
-                                           : o.names ? T(o.names[v]) : v ? T("On") : T("Off"));
+                                           : T(origins_option_name(o, v)));
         const int last = o.n - 1;
         const int arrow = U(16), vw = text_w(c, fb, vs);
         int right = w - m;

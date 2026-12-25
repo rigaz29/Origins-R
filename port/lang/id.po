@@ -275,3 +275,159 @@ msgstr "Syaratnya ditampilkan setelah trofi didapat."
 
 msgid "Earned"
 msgstr "Didapat"
+
+msgid "Play"
+msgstr "Main"
+
+msgid "Running"
+msgstr "Berjalan"
+
+msgid "Starting..."
+msgstr "Memulai..."
+
+msgid "Disc menu"
+msgstr "Menu disk"
+
+msgid "Choose..."
+msgstr "Pilih..."
+
+msgid "Looking for the disc..."
+msgstr "Mencari disk..."
+
+msgid "Choose your disc image (.iso) of God of War: Origins Collection, or its folder."
+msgstr "Pilih berkas disk (.iso) God of War: Origins Collection milik Anda, atau foldernya."
+
+msgid "The disc image is no longer where it was. Choose it again."
+msgstr "Berkas disk tidak ada lagi di tempatnya. Pilih lagi."
+
+msgid "Windows could not mount the disc image."
+msgstr "Windows tidak bisa memasang berkas disk."
+
+msgid "This is another game. The port plays God of War: Origins Collection, BCUS98289."
+msgstr "Ini game lain. Port ini memainkan God of War: Origins Collection, BCUS98289."
+
+msgid "The game's files could not be linked into the vfs folder."
+msgstr "Berkas game tidak bisa ditautkan ke folder vfs."
+
+msgid "The games' programs are not decrypted yet: scripts/origins.py decrypt."
+msgstr "Program game belum didekripsi: scripts/origins.py decrypt."
+
+msgid "Arrows: choose\nEnter: open\nPgUp, PgDn: page"
+msgstr "Panah: pilih\nEnter: buka\nPgUp, PgDn: halaman"
+
+msgid "Keyboard"
+msgstr "Keyboard"
+
+msgid "Which key is which button."
+msgstr "Tombol keyboard untuk setiap tombol kontroler."
+
+msgid "Keys..."
+msgstr "Tombol..."
+
+msgid "Defaults"
+msgstr "Kembalikan bawaan"
+
+msgid "Back"
+msgstr "Kembali"
+
+msgid "Press a key or a mouse button. Esc leaves it, Delete clears it."
+msgstr "Tekan tombol keyboard atau mouse. Esc membatalkan, Delete mengosongkan."
+
+msgid "Choose a line, then press its new key."
+msgstr "Pilih satu baris, lalu tekan tombol barunya."
+
+msgid "Press a key..."
+msgstr "Tekan tombol..."
+
+msgid "Disc"
+msgstr "Disk"
+
+msgid "Found in the vfs folder."
+msgstr "Ditemukan di folder vfs."
+
+msgid "None chosen yet."
+msgstr "Belum dipilih."
+
+msgid "Saves"
+msgstr "Data simpanan"
+
+msgid "The folder with the saves of both games."
+msgstr "Folder berisi simpanan kedua game."
+
+msgid "Open"
+msgstr "Buka"
+
+msgid "Logs"
+msgstr "Catatan"
+
+msgid "What each session wrote down, for when something goes wrong."
+msgstr "Catatan setiap sesi, untuk mencari sebab bila ada masalah."
+
+msgid "The settings file could not be written."
+msgstr "Berkas pengaturan tidak bisa ditulis."
+
+msgid "The game could not be started."
+msgstr "Game tidak bisa dimulai."
+
+msgid "The game ended unexpectedly. The newest log says more: System, Logs."
+msgstr "Game berhenti tidak semestinya. Lihat catatan terbaru: Sistem, Catatan."
+
+msgid "Disc image"
+msgstr "Berkas disk"
+
+msgid "The disc image, or PS3_DISC.SFB in the game's folder"
+msgstr "Berkas disk, atau PS3_DISC.SFB di folder game"
+
+msgid "After the game"
+msgstr "Setelah game"
+
+msgid "What the launcher does once a game is closed."
+msgstr "Yang dilakukan launcher setelah game ditutup."
+
+msgid "Back to the launcher"
+msgstr "Kembali ke launcher"
+
+msgid "Close it too"
+msgstr "Ikut ditutup"
+
+msgid "Left stick up"
+msgstr "Stik kiri atas"
+
+msgid "Left stick down"
+msgstr "Stik kiri bawah"
+
+msgid "Left stick left"
+msgstr "Stik kiri ke kiri"
+
+msgid "Left stick right"
+msgstr "Stik kiri ke kanan"
+
+msgid "Right stick up"
+msgstr "Stik kanan atas"
+
+msgid "Right stick down"
+msgstr "Stik kanan bawah"
+
+msgid "Right stick left"
+msgstr "Stik kanan ke kiri"
+
+msgid "Right stick right"
+msgstr "Stik kanan ke kanan"
+
+msgid "D-pad up"
+msgstr "D-pad atas"
+
+msgid "D-pad right"
+msgstr "D-pad kanan"
+
+msgid "D-pad down"
+msgstr "D-pad bawah"
+
+msgid "D-pad left"
+msgstr "D-pad kiri"
+
+msgid "Square"
+msgstr "Kotak"
+
+msgid "Triangle"
+msgstr "Segitiga"

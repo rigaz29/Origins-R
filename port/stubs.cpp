@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "ppu_context.h"
+#include "session.h"
 
 extern "C" void     ps3_hle_register_ctx(uint32_t nid, const char* name, void (*fn)(ppu_context*));
 extern "C" uint32_t vm_read32(uint64_t a);
@@ -25,6 +26,8 @@ extern "C" int origins_program_index(const char* name)
     return -1;
 }
 
+extern "C" const char* origins_program_name(int program) { return k_programs[program].name; }
+
 static void guest_string(uint32_t ea, char* out, size_t n)
 {
     size_t i = 0;
@@ -35,9 +38,8 @@ static void guest_string(uint32_t ea, char* out, size_t n)
 
 /* sys_game_process_exitspawn2(path, argv, envp, data, size, prio, flags): the program ends and the one at path takes its
  * place, which is how the menu starts a game. The lifted code of each is a DLL at the same guest addresses, so the exe
- * starts again with the other one. scripts/origins.py run sets ORIGINS_SUPERVISED and does that itself, on the exit
- * code: the run stays one process at a time to it, in one log. */
-#define EXIT_SPAWN 0x4F520000u
+ * starts again with the other one. The launcher (session.cpp) and scripts/origins.py run set ORIGINS_SUPERVISED and do
+ * that themselves, on the exit code: the run stays one process at a time to them, in one log. */
 
 static void exitspawn2(ppu_context* ctx)
 {
@@ -64,7 +66,7 @@ static void exitspawn2(ppu_context* ctx)
     }
     fflush(stdout);
     fflush(stderr);
-    if (getenv("ORIGINS_SUPERVISED")) TerminateProcess(GetCurrentProcess(), EXIT_SPAWN + (unsigned)program);
+    if (getenv("ORIGINS_SUPERVISED")) TerminateProcess(GetCurrentProcess(), ORIGINS_EXIT_SPAWN + (unsigned)program);
 
     /* What this program's start set for itself is not the next one's. */
     _putenv_s("PS3_BOOT_PATH", "");

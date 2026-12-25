@@ -1,5 +1,9 @@
 /* The settings a player can change (options.h). */
 #include "options.h"
+#include "ps3emu/ps3_settings.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 static const char* const k_onoff[] = { "off", "on" };
 static const char* const k_rscale[] = { "1", "1.3333", "2", "native" };
@@ -28,6 +32,8 @@ static const char* const k_enter[] = { "cross", "circle" };
 static const char* const k_enter_n[] = { "Cross", "Circle" };
 static const char* const k_lang[] = { "auto", "en", "fr", "es" };
 static const char* const k_lang_n[] = { "Windows language", "English", "French", "Spanish" };
+static const char* const k_after[] = { "return", "close" };
+static const char* const k_after_n[] = { "Back to the launcher", "Close it too" };
 static const char* const k_uilang[] = { "auto", "en", "id" };
 static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa Indonesia" };
 
@@ -84,13 +90,49 @@ static const Option k_options[] = {
       "No sound while another program's window is in front. The game runs on.", SWITCH },
     { OPT_SYSTEM, "trophies", "notices", "on", 0, "Trophy notices",
       "A notice over the game when a trophy is earned. Without it they are earned all the same.", SWITCH },
+    { OPT_LAUNCHER, "launcher", "after", "return", 0, "After the game", "What the launcher does once a game is closed.",
+      LIST(k_after, k_after_n) },
 };
 
 int origins_option_count(void) { return (int)(sizeof k_options / sizeof k_options[0]); }
 const Option* origins_option(int i) { return &k_options[i]; }
+
+int origins_option_value(const Option& o)
+{
+    if (!o.names) return ps3_settings_bool(o.section, o.key, NULL, !strcmp(o.def, "on"));
+    const char* v = ps3_settings_str(o.section, o.key, NULL, o.def);
+    for (int i = 0; i < o.n; i++)
+        if (ps3_settings_ieq(o.values[i], v)) return i;
+    char *end, *e;
+    const double d = strtod(v, &end);
+    if (end != v && !*end)   /* 0.240 for 0.24 */
+        for (int i = 0; i < o.n; i++)
+            if (fabs(strtod(o.values[i], &e) - d) < 1e-6 && e != o.values[i] && !*e) return i;
+    return -1;
+}
+
+const char* origins_option_name(const Option& o, int value) { return o.names ? o.names[value] : value ? "On" : "Off"; }
 
 const char* origins_option_tab(int tab)
 {
     static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System", "Trophies" };
     return names[tab];
 }
+
+static const Key k_keys[] = {
+    { "lstick_up", "Left stick up", "W" },        { "lstick_down", "Left stick down", "S" },
+    { "lstick_left", "Left stick left", "A" },    { "lstick_right", "Left stick right", "D" },
+    { "rstick_up", "Right stick up", "Up" },      { "rstick_down", "Right stick down", "Down" },
+    { "rstick_left", "Right stick left", "Left" }, { "rstick_right", "Right stick right", "Right" },
+    { "up", "D-pad up", "1" },                    { "right", "D-pad right", "2" },
+    { "down", "D-pad down", "3" },                { "left", "D-pad left", "4" },
+    { "cross", "Cross", "Space" },                { "circle", "Circle", "L, F" },
+    { "square", "Square", "J, MouseLeft" },       { "triangle", "Triangle", "K, MouseRight" },
+    { "l1", "L1", "LShift" },                     { "r1", "R1", "E" },
+    { "l2", "L2", "Q" },                          { "r2", "R2", "R" },
+    { "l3", "L3", "C" },                          { "r3", "R3", "V" },
+    { "start", "Start", "Enter" },                { "select", "Select", "Tab" },
+};
+
+int origins_key_count(void) { return (int)(sizeof k_keys / sizeof k_keys[0]); }
+const Key* origins_key(int i) { return &k_keys[i]; }

@@ -1,6 +1,7 @@
 /*
  * Origins-R -- the entry point
  *
+ *   Origins-R.exe                    the launcher (launcher.cpp)
  *   Origins-R.exe --game menu|coo|gos [--elf <file>]
  *
  * Loads the DLL with the chosen program's lifted code (game_module.h), allocates the guest's memory, loads the
@@ -20,6 +21,9 @@
 #include "stall_log.h"
 #include "game_menu.h"
 #include "trophies.h"
+#include "launcher.h"
+#include "options.h"
+#include "session.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -86,6 +90,7 @@ void     cellGcm_fifo_kick_wait(unsigned ms); /* idle wait, woken by a kick */
  * RSX present backend
  * -----------------------------------------------------------------------*/
 extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title);
+extern "C" void rsx_d3d12_backend_open_on(int x, int y);
 extern "C" void rsx_d3d12_backend_window_thread(int on);   /* before init */
 extern "C" int  cellSail_playing(void);
 extern "C" void ps3_audio_quiet(int on);
@@ -638,7 +643,11 @@ static void load_settings(void)
         snprintf(slash + 1, sizeof path - (size_t)(slash + 1 - path), "origins-r.ini");
     }
     ps3_settings_load(path);
-    if (!ps3_settings_str("display", "window_size", NULL, NULL)) ps3_settings_override("display", "window_size", "1280x720");
+    ps3_settings_default("display", "window_size", "1280x720");
+
+    /* The runtime's own layout has the d-pad and the left stick on the same keys and none for the right stick, which
+     * dodges, nor for L3 and R3. */
+    for (int i = 0; i < origins_key_count(); i++) ps3_settings_default("keyboard", origins_key(i)->key, origins_key(i)->def);
 
     /* A draw whose shader is still being built waits for it. Left out until then, as the runtime has it by default, a
      * character or a piece of the scene blinked away for a few frames the first time some light or effect touched it.
@@ -679,6 +688,11 @@ int main(int argc, char** argv)
 {
     const char* elf = NULL;
     const char* game = "menu";
+    session_environment();
+    if (argc < 2) {
+        load_settings();
+        return origins_launcher();
+    }
     for (int i = 1; i + 1 < argc; i++) {
         if (!strcmp(argv[i], "--game"))     game = argv[++i];
         else if (!strcmp(argv[i], "--elf")) elf = argv[++i];
@@ -698,6 +712,10 @@ int main(int argc, char** argv)
     load_settings();
     title_environment(program);
     if (build_shaders) return origins_build_shaders(ppu_vfs_root, getenv("ORIGINS_ELF_DIR"));
+    if (const char* p = getenv("ORIGINS_OPEN_AT")) {   /* the launcher's monitor */
+        int x, y;
+        if (sscanf(p, "%d,%d", &x, &y) == 2) rsx_d3d12_backend_open_on(x, y);
+    }
     timeBeginPeriod(1);                 /* the default granularity, ~15.6 ms, stretches every shorter wait */
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
     printf("=== Origins-R: %s ===\n", game);

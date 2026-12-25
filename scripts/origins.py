@@ -40,6 +40,7 @@ SPU = os.path.join(ROOT, "spu")
 BUILD = os.path.join(ROOT, os.environ.get("ORIGINS_BUILD_DIR") or "build")
 VFS_GAME = os.path.join(ROOT, "vfs", "PS3_GAME")
 ELFS = os.path.join(ROOT, "gamedata", "elf")
+DISC_TXT = os.path.join(ROOT, "gamedata", "disc.txt")
 HDD0 = os.path.join(ROOT, "gamedata", "dev_hdd0")
 LOGS = os.path.join(ROOT, "logs")
 EXE = "Origins-R.exe"
@@ -275,6 +276,10 @@ def disc():
         if not iso:
             die("no disc image: run `setup --iso FILE`")
         link_disc(mount(iso))
+    # for the launcher (port/session.cpp), which mounts the image again after a restart
+    os.makedirs(os.path.dirname(DISC_TXT), exist_ok=True)
+    with open(DISC_TXT, "w", encoding="utf-8", newline="\n") as f:
+        f.write((folder or os.path.abspath(iso)) + "\n")
     return VFS_GAME
 
 
@@ -570,7 +575,10 @@ def cmd_build(args):
         cmd += ["--target"] + args.target
     if run(cmd, env=env):
         die("the build failed")
-    for src, names in ((find_dxc(), DXC_DLLS), (sdl3 and os.path.join(sdl3, "lib", "x64"), ("SDL3.dll",))):
+    # Beside the exe, for a start without this script. FFmpeg's are the two it loads and what they need.
+    ff = ffmpeg and os.path.join(ffmpeg, "bin")
+    ff_dlls = [f for f in os.listdir(ff) if re.match(r"(avcodec|avutil|swresample)-\d+\.dll$", f)] if ff else []
+    for src, names in ((find_dxc(), DXC_DLLS), (sdl3 and os.path.join(sdl3, "lib", "x64"), ("SDL3.dll",)), (ff, ff_dlls)):
         for f in names if src else ():
             a, b = os.path.join(src, f), os.path.join(BUILD, f)
             if os.path.isfile(a) and (not os.path.isfile(b) or os.path.getmtime(a) != os.path.getmtime(b)):
