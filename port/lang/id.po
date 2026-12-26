@@ -576,6 +576,15 @@ msgstr "Thera's Bane tak terbatas"
 msgid "Ghost of Sparta: the fire of the blades does not run out."
 msgstr "Ghost of Sparta: api di pedang tidak habis."
 
+msgid "Auto QTE"
+msgstr "QTE otomatis"
+
+msgid "Quick time events answer themselves. You still press the button that starts a finisher."
+msgstr "QTE selesai sendiri. Tombol untuk memulai serangan penghabisan tetap Anda tekan."
+
+msgid "Repeated presses only"
+msgstr "Tekan berulang saja"
+
 msgid "3x"
 msgstr "3x"
 
@@ -647,3 +656,6 @@ msgstr "Kontroler PlayStation"
 
 msgid "Nintendo controller"
 msgstr "Kontroler Nintendo"
+
+msgid "All"
+msgstr "Semua"

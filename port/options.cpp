@@ -42,6 +42,8 @@ static const char* const k_dealt[] = { "1", "2", "5", "kill" };
 static const char* const k_dealt_n[] = { "As in the game", "2x", "5x", "One hit" };
 static const char* const k_gain[] = { "1", "2", "3", "5", "10" };
 static const char* const k_gain_n[] = { "As in the game", "2x", "3x", "5x", "10x" };
+static const char* const k_qte[] = { "off", "mash", "all" };
+static const char* const k_qte_n[] = { "Off", "Repeated presses only", "All" };
 static const char* const k_uilang[] = { "auto", "en", "id" };
 static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa Indonesia" };
 
@@ -116,6 +118,8 @@ static const Option k_options[] = {
       "Spells cost nothing. Kratos has to have one first.", SWITCH },
     { OPT_CHEATS, "cheats", "infinite_fire", "off", 0, "Infinite Thera's Bane",
       "Ghost of Sparta: the fire of the blades does not run out.", SWITCH },
+    { OPT_CHEATS, "cheats", "auto_qte", "off", 0, "Auto QTE",
+      "Quick time events answer themselves. You still press the button that starts a finisher.", LIST(k_qte, k_qte_n) },
 
     { OPT_MODS, "mods", "use", "on", 0, "Texture mods",
       "Your pictures and HD packs for the games' textures. In a game, close the menu to see it.", SWITCH },

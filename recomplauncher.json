@@ -402,6 +402,14 @@
         { "label": "Off", "set": { "cheats/infinite_fire": "off" } },
         { "label": "On", "set": { "cheats/infinite_fire": "on" } }
       ],
-      "defaults": { "cheats/infinite_fire": "off" } }
+      "defaults": { "cheats/infinite_fire": "off" } },
+    { "id": "cheats_auto_qte", "label": "Auto QTE", "group": "Cheats",
+      "help": "Quick time events answer themselves. You still press the button that starts a finisher.",
+      "choices": [
+        { "label": "Off", "set": { "cheats/auto_qte": "off" } },
+        { "label": "Repeated presses only", "set": { "cheats/auto_qte": "mash" } },
+        { "label": "All", "set": { "cheats/auto_qte": "all" } }
+      ],
+      "defaults": { "cheats/auto_qte": "off" } }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "note": "ppu_lifter.py --insn-hooks: Chains of Olympus. The camera (*0x653830) keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp). origins_cheat_*: port/cheats.cpp",
+  "note": "ppu_lifter.py --insn-hooks: Chains of Olympus. The camera (*0x653830) keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp). origins_cheat_*: port/cheats.cpp. origins_auto_qte: port/qte.cpp",
   "hooks": [
     {"addr": "0x00201034", "fn": "origins_wide_f31", "note": "func_00201000: the corners of the near plane"},
     {"addr": "0x00201B20", "fn": "origins_wide_f30", "note": "func_00201AF0: the planes that things out of view are left out by"},
@@ -8,6 +8,18 @@
     {"addr": "0x0020A590", "fn": "origins_wide_f2", "note": "func_0020A2A0: the frame's projection"},
     {"addr": "0x00050B8C", "fn": "origins_cheat_hit", "note": "func_000508E8: a hit, before the health is lowered by f31"},
     {"addr": "0x00150DE8", "fn": "origins_cheat_inventory", "note": "func_00150DE8: CDaxxInventoryComponent, each frame, before the meters get its numbers"},
-    {"addr": "0x00150F90", "fn": "origins_cheat_orbs", "note": "func_00150F90: r5 orbs of the kind r4 coming in"}
+    {"addr": "0x00150F90", "fn": "origins_cheat_orbs", "note": "func_00150F90: r5 orbs of the kind r4 coming in"},
+    {"addr": "0x00169F78", "fn": "origins_auto_qte", "note": "func_00169CB0: a press in its time"},
+    {"addr": "0x0016A420", "fn": "origins_auto_qte", "note": "func_0016A240: a button again and again"},
+    {"addr": "0x0016AA44", "fn": "origins_auto_qte", "note": "func_0016A8E0: a button held"},
+    {"addr": "0x0016AEF0", "fn": "origins_auto_qte", "note": "func_0016AC68: a stick once round"},
+    {"addr": "0x0016B8BC", "fn": "origins_auto_qte", "note": "func_0016B698: a stick kept turning"},
+    {"addr": "0x001364AC", "fn": "origins_auto_qte", "note": "func_00136290: CDaxxCSButtonMashAction"},
+    {"addr": "0x00136EAC", "fn": "origins_auto_qte", "note": "func_00136E64: CDaxxMashProgressAction"},
+    {"addr": "0x0015E4B4", "fn": "origins_auto_qte", "note": "func_0015E398: a door lifted"},
+    {"addr": "0x000F2830", "fn": "origins_auto_qte", "note": "func_000F27C0: out of the ice, left"},
+    {"addr": "0x000F28AC", "fn": "origins_auto_qte", "note": "func_000F27C0: out of the ice, right"},
+    {"addr": "0x000F338C", "fn": "origins_auto_qte", "note": "func_000F3290: out of the fog, left"},
+    {"addr": "0x000F3400", "fn": "origins_auto_qte", "note": "func_000F3290: out of the fog, right"}
   ]
 }

@@ -79,6 +79,7 @@ add_executable(Origins-R
     port/button_icons.cpp
     port/textures.cpp
     port/cheats.cpp
+    port/qte.cpp
     port/game_menu.cpp
     port/i18n.cpp
     port/trophies.cpp

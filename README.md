@@ -56,7 +56,7 @@ them. What it uses works from a script too:
 
 ## In a game
 
-F1 (or L3 held for half a second) opens the settings; F11 switches between a window and the whole screen. Ultrawide screens: Display, Ultrawide. The buttons shown follow the controller or keyboard in use: Controls, Button pictures. Cheats have a page of their own, all off until chosen.
+F1 (or L3 held for half a second) opens the settings; F11 switches between a window and the whole screen. Ultrawide screens: Display, Ultrawide. The buttons shown follow the controller or keyboard in use: Controls, Button pictures. Cheats have a page of their own, all off until chosen; one of them, Auto QTE, answers the quick time events, all of them or only the buttons to press again and again.
 Mods: your own pictures in place of the games' textures, and an HD pack made on your PC from your disc: [docs/MODS.md](docs/MODS.md).
 
 ## Legal

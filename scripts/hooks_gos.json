@@ -1,5 +1,5 @@
 {
-  "note": "ppu_lifter.py --insn-hooks: Ghost of Sparta. The camera keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp). origins_cheat_*: port/cheats.cpp",
+  "note": "ppu_lifter.py --insn-hooks: Ghost of Sparta. The camera keeps its aspect at +0xF4; each place that reads it, one instruction later, for display.ultrawide (port/ultrawide.cpp). origins_cheat_*: port/cheats.cpp. origins_auto_qte: port/qte.cpp",
   "hooks": [
     {"addr": "0x00300CFC", "fn": "origins_wide_f31", "note": "func_00300CC8: the corners of the near plane"},
     {"addr": "0x003017E8", "fn": "origins_wide_f30", "note": "func_003017B8: the planes that things out of view are left out by"},
@@ -10,6 +10,21 @@
     {"addr": "0x000584A4", "fn": "origins_cheat_hit", "note": "func_00058160: a hit, before the health is lowered by f31"},
     {"addr": "0x00219324", "fn": "origins_cheat_inventory", "note": "func_00219324: CDaxxInventoryComponent, each frame, before the meters get its numbers"},
     {"addr": "0x001FDC60", "fn": "origins_cheat_fire", "note": "func_001FDC60: the fire of the blades, each frame"},
-    {"addr": "0x002194A8", "fn": "origins_cheat_orbs", "note": "func_002194A8: r5 orbs of the kind r4 coming in"}
+    {"addr": "0x002194A8", "fn": "origins_cheat_orbs", "note": "func_002194A8: r5 orbs of the kind r4 coming in"},
+    {"addr": "0x0023C644", "fn": "origins_auto_qte", "note": "func_0023C458: a press in its time"},
+    {"addr": "0x0024007C", "fn": "origins_auto_qte", "note": "func_0023FAF8: presses in a list of windows"},
+    {"addr": "0x0023BDD4", "fn": "origins_auto_qte", "note": "func_0023BC60: a number of presses"},
+    {"addr": "0x0023CBB8", "fn": "origins_auto_qte", "note": "func_0023CA30: a button again and again"},
+    {"addr": "0x0023D2E4", "fn": "origins_auto_qte", "note": "func_0023D158: the same, blending animations"},
+    {"addr": "0x0023DBC8", "fn": "origins_auto_qte", "note": "func_0023DAC0: a button held"},
+    {"addr": "0x0023DD1C", "fn": "origins_auto_qte", "note": "func_0023DAC0: a button held, by how far"},
+    {"addr": "0x0023E078", "fn": "origins_auto_qte", "note": "func_0023DF20: a stick once round"},
+    {"addr": "0x0023E9F0", "fn": "origins_auto_qte", "note": "func_0023E810: a stick kept turning"},
+    {"addr": "0x0023ED58", "fn": "origins_auto_qte", "note": "func_0023ECF8: one button held..."},
+    {"addr": "0x0023EFF8", "fn": "origins_auto_qte", "note": "func_0023ECF8: ...and another pressed"},
+    {"addr": "0x0023B060", "fn": "origins_auto_qte", "note": "func_0023AF40: the last boss, with Deimos"},
+    {"addr": "0x001EA37C", "fn": "origins_auto_qte", "note": "func_001EA160: CDaxxCSButtonMashAction"},
+    {"addr": "0x001EAE5C", "fn": "origins_auto_qte", "note": "func_001EAE08: CDaxxMashProgressAction"},
+    {"addr": "0x002277C4", "fn": "origins_auto_qte", "note": "func_00227680: a door lifted"}
   ]
 }
