@@ -31,6 +31,7 @@
 #include "launcher.h"
 #include "options.h"
 #include "session.h"
+#include "textures.h"
 #include "trophies.h"
 #include "libs/codec/stb_image.h"
 #include "ps3emu/ps3_settings.h"
@@ -39,9 +40,9 @@ extern "C" const char* ps3_pad_key_name(int vk);   /* libs/input/cellPad.c */
 
 enum : unsigned { C_BG = 0x120A1C, C_SIDE = 0x0D0715, C_CARD = 0x1C1129, C_ROW = 0x2C1C42, C_LINE = 0x3B2556, C_TEXT = 0xF4EAD6,
                   C_MUTED = 0xBBA9C8, C_DIM = 0x7C6A8C, C_GOLD = 0xFFCC6A, C_RED = 0xE0604C };
-enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_SYSTEM, P_CHEATS, P_TROPHIES, P_N, P_KEYS = P_N, P_ALL };
+enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_SYSTEM, P_CHEATS, P_MODS, P_TROPHIES, P_N, P_KEYS = P_N, P_ALL };
 /* What an item does; its number says to what. */
-enum { I_PAGE, I_PLAY, I_OPTION, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_TROPHY };
+enum { I_PAGE, I_PLAY, I_OPTION, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_TROPHY, I_MODS, I_MOD };
 enum { WM_SHOWN = WM_APP + 1, WM_ENDED, WM_DISC };
 
 static const float W = 1100, H = 720, SIDE = 210, X0 = SIDE + 36, X1 = W - 36;
@@ -60,6 +61,7 @@ static std::wstring s_note;              /* the line under the games, bad news i
 static bool s_note_bad;
 static int s_capture = -1;               /* the key that waits for one */
 static float s_scroll;
+static std::vector<Mod> s_mods;          /* as they were when the page was opened */
 static int s_set;                        /* the trophy page's game */
 static Trophies s_trophies[TROPHY_SETS];
 
@@ -199,7 +201,7 @@ static void button(D2D1_RECT_F r, const std::wstring& s, bool hot, bool gold = f
 
 static void draw_sidebar(void)
 {
-    static const char* const names[P_N] = { "Play", "Graphics", "Display", "Controls", "System", "Cheats", "Trophies" };
+    static const char* const names[P_N] = { "Play", "Graphics", "Display", "Controls", "System", "Cheats", "Mods", "Trophies" };
     box(R(0, 0, SIDE, H), C_SIDE);
     text(L"Origins-R", s_f_title, R(28, 26, SIDE, 66), C_GOLD);
     for (int i = 0; i < P_N; i++) {
@@ -298,6 +300,13 @@ static bool row(float y, int what, int n, const std::wstring& label, const std::
 
 static const float ROW = 58.5f;
 
+static void draw_switch(float y, bool on, const std::wstring& s, bool hot)
+{
+    box(R(X1 - 48, y + 16, X1, y + 40), on ? C_GOLD : C_LINE, 12);
+    box(on ? R(X1 - 21, y + 19, X1 - 3, y + 37) : R(X1 - 45, y + 19, X1 - 27, y + 37), on ? C_BG : C_MUTED, 9);
+    text(s, s_f_bold, R(X1 - 256, y, X1 - 60, y + 56), hot ? C_GOLD : C_TEXT, RIGHT);
+}
+
 /* The arrows of the option rows; a click left of the middle goes back. */
 static float draw_options(int tab, float y)
 {
@@ -312,9 +321,7 @@ static float draw_options(int tab, float y)
             text(L"\u203A", s_f_head, R(X1 - 24, y, X1, y + 52), v + 1 < o.n ? (hot ? C_GOLD : C_MUTED) : C_LINE, CENTRE);
             text(s, s_f_bold, R(X1 - 256, y, X1 - 24, y + 56), hot ? C_GOLD : C_TEXT, CENTRE);
         } else {
-            box(R(X1 - 48, y + 16, X1, y + 40), v ? C_GOLD : C_LINE, 12);
-            box(v ? R(X1 - 21, y + 19, X1 - 3, y + 37) : R(X1 - 45, y + 19, X1 - 27, y + 37), v ? C_BG : C_MUTED, 9);
-            text(s, s_f_bold, R(X1 - 256, y, X1 - 60, y + 56), hot ? C_GOLD : C_TEXT, RIGHT);
+            draw_switch(y, v != 0, s, hot);
         }
         y += ROW;
     }
@@ -331,12 +338,33 @@ static float draw_link(float y, int what, const char* label, const std::wstring&
 static int page_tab(void)
 {
     return s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS
-         : s_page == P_CHEATS ? OPT_CHEATS : OPT_SYSTEM;
+         : s_page == P_CHEATS ? OPT_CHEATS : s_page == P_MODS ? OPT_MODS : OPT_SYSTEM;
+}
+
+static void draw_mods(float y)
+{
+    y = draw_link(y, I_MODS, "Mods folder", tr("A folder here for each mod. docs/MODS.md tells how to make one, or an HD pack from your disc."), "Open");
+    const size_t most = (size_t)((H - 30 - y) / ROW);
+    for (size_t i = 0; i < s_mods.size(); i++) {
+        const Mod& m = s_mods[i];
+        if (i + 1 == most && s_mods.size() > most) {   /* no room for the rest: they are on or off as they were */
+            wchar_t b[64];
+            swprintf(b, 64, L"+ %d", (int)(s_mods.size() - i));
+            text(b, s_f_text, R(X0, y, X1, y + 40), C_MUTED);
+            return;
+        }
+        wchar_t b[128];
+        swprintf(b, 128, tr("%d pictures, %d MB").c_str(), m.pictures, (int)((m.bytes + 0xFFFFF) >> 20));
+        const bool hot = row(y, I_MOD, (int)i, m.name, b);
+        draw_switch(y, m.on, tr(m.on ? "On" : "Off"), hot);
+        y += ROW;
+    }
+    if (s_mods.empty()) text(tr("No mods yet."), s_f_text, R(X0, y + 6, X1, y + 36), C_MUTED);
 }
 
 static void draw_settings(void)
 {
-    static const char* const names[] = { "", "Graphics", "Display", "Controls", "System", "Cheats" };
+    static const char* const names[] = { "", "Graphics", "Display", "Controls", "System", "Cheats", "Mods" };
     title(names[s_page]);
     const D2D1_RECT_F reset = R(X1 - 180, 30, X1 + 14, 62);
     float y = 82;
@@ -349,6 +377,7 @@ static void draw_settings(void)
         y = draw_link(y, I_SAVES, "Saves", tr("The folder with the saves of both games."), "Open");
         draw_link(y, I_LOGS, "Logs", tr("What each session wrote down, for when something goes wrong."), "Open");
     }
+    if (s_page == P_MODS) draw_mods(y);
     button(reset, tr("Defaults"), item(reset, I_RESET, 0));
 }
 
@@ -476,6 +505,7 @@ static void page(int p)
     s_page = p;
     s_capture = -1;
     if (p == P_TROPHIES) s_scroll = 0;
+    if (p == P_MODS) s_mods = origins_mods();
 }
 
 static void step(const Option& o, int by, bool round)
@@ -615,12 +645,25 @@ static void act(const Item& it, int by)
             const Option& o = *origins_option(i);
             if (o.tab == tab || (tab == OPT_SYSTEM && o.tab == OPT_LAUNCHER)) ps3_settings_change(o.section, o.key, o.def);
         }
+        if (s_page == P_MODS) {
+            ps3_settings_change("mods", "off", "");
+            s_mods = origins_mods();
+        }
         i18n_set(ps3_settings_str("system", "menu_language", NULL, "auto"));
         keep();
         break;
     }
     case I_DISC: choose_disc(); break;
     case I_SAVES: open_folder(wide(getenv("PS3_HDD0_ROOT")) + L"\\home\\00000001\\savedata"); break;
+    case I_MODS:
+        CreateDirectoryW(origins_mods_folder().c_str(), NULL);
+        open_folder(origins_mods_folder());
+        break;
+    case I_MOD:
+        s_mods[(size_t)it.n].on = !s_mods[(size_t)it.n].on;
+        origins_mod_switch(s_mods[(size_t)it.n].name, s_mods[(size_t)it.n].on);
+        keep();
+        break;
     case I_LOGS: open_folder(std::wstring(session_home()) + L"\\logs"); break;
     case I_SET:
         if (by ? s_set + by >= 0 && s_set + by < TROPHY_SETS : 1) { s_set = by ? s_set + by : (s_set + 1) % TROPHY_SETS; s_scroll = 0; }

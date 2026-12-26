@@ -117,6 +117,9 @@ static const Option k_options[] = {
     { OPT_CHEATS, "cheats", "infinite_fire", "off", 0, "Infinite Thera's Bane",
       "Ghost of Sparta: the fire of the blades does not run out.", SWITCH },
 
+    { OPT_MODS, "mods", "use", "on", 0, "Texture mods",
+      "Your pictures and HD packs for the games' textures. In a game, close the menu to see it.", SWITCH },
+
     { OPT_LAUNCHER, "launcher", "after", "return", 0, "After the game", "What the launcher does once a game is closed.",
       LIST(k_after, k_after_n) },
 };

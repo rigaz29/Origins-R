@@ -610,9 +610,9 @@ void watch(void)
 
 }  // namespace
 
-extern "C" void origins_icons_start(void)
+extern "C" const rsx_tex_hooks* origins_icons_start(void)
 {
     static const rsx_tex_hooks k = { has_hook, picture_hook, nullptr, nullptr, state_hook, size_hook };
-    rsx_tex_set_hooks(&k);
     std::thread(watch).detach();
+    return &k;
 }

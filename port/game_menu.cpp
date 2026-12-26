@@ -57,7 +57,7 @@ static int rows(int tab, const Option* out[MAX_ROWS])
     int n = 0;
     for (int i = 0; i < origins_option_count() && n < MAX_ROWS; i++) {
         const Option* o = origins_option(i);
-        if (o->tab == tab && available(*o)) out[n++] = o;
+        if ((o->tab == tab || (tab == OPT_GRAPHICS && o->tab == OPT_MODS)) && available(*o)) out[n++] = o;
     }
     return n;
 }
@@ -438,7 +438,7 @@ static void paint(Canvas& c)
     for (int i = 0; i < n; i++) {
         const Option& o = *r[i];
         const int chosen = i == s_row[s_tab];
-        const int y0 = U(94 + 36.0f * (float)i), y1 = y0 + U(34);
+        const int y0 = U(93 + 33.5f * (float)i), y1 = y0 + U(32);
         if (chosen) {
             on = &o;
             box(c, { m - U(10), y0, w - m + U(10), y1 }, C_ROW, 6.0f * s_u);

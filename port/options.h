@@ -3,7 +3,8 @@
 /* The settings a player can change, in one table (options.cpp): where origins-r.ini has each, its values and its texts. */
 
 enum { OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, OPT_SYSTEM, OPT_CHEATS, OPT_TROPHIES, OPT_TABS,
-       OPT_LAUNCHER = OPT_TABS /* in the launcher alone, on its System page */ };
+       OPT_LAUNCHER = OPT_TABS /* in the launcher alone, on its System page */,
+       OPT_MODS /* the launcher's Mods page; in a game the last of Graphics */ };
 
 struct Option {
     int tab;

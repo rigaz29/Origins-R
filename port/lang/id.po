@@ -518,3 +518,24 @@ msgstr "5x"
 
 msgid "10x"
 msgstr "10x"
+
+msgid "Mods"
+msgstr "Mod"
+
+msgid "Texture mods"
+msgstr "Mod tekstur"
+
+msgid "Your pictures and HD packs for the games' textures. In a game, close the menu to see it."
+msgstr "Gambar dan paket HD untuk tekstur game. Saat bermain, tutup menu untuk melihatnya."
+
+msgid "Mods folder"
+msgstr "Folder mod"
+
+msgid "A folder here for each mod. docs/MODS.md tells how to make one, or an HD pack from your disc."
+msgstr "Satu folder untuk tiap mod. Cara membuatnya, juga paket HD: docs/MODS.md."
+
+msgid "%d pictures, %d MB"
+msgstr "%d gambar, %d MB"
+
+msgid "No mods yet."
+msgstr "Belum ada mod."

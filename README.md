@@ -28,6 +28,7 @@ games, the settings, the keyboard's keys and the trophies. It mounts the image a
 `run menu`, `run coo` and `run gos` start a program without it.
 
 In a game, F1 (or L3 held for half a second) opens the settings; F11 switches between a window and the whole screen. Ultrawide screens: Display, Ultrawide. The buttons shown follow the controller or keyboard in use: Controls, Button pictures. Cheats have a page of their own, all off until chosen.
+Mods: your own pictures in place of the games' textures, and an HD pack made on your PC from your disc: [docs/MODS.md](docs/MODS.md).
 
 ## Legal
 

@@ -93,7 +93,7 @@ extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title
 extern "C" void rsx_d3d12_backend_open_on(int x, int y);
 extern "C" void rsx_d3d12_backend_window_thread(int on);   /* before init */
 extern "C" void origins_wide_start(void);   /* ultrawide.cpp, before init too */
-extern "C" void origins_icons_start(void);   /* button_icons.cpp, and this */
+extern "C" void origins_textures_start(int program);   /* textures.cpp, and this */
 extern "C" int  cellSail_playing(void);
 extern "C" void ps3_audio_quiet(int on);
 extern "C" void ps3_pad_filter_read(void);
@@ -178,7 +178,7 @@ static void rsx_window_check(void)
     TerminateProcess(GetCurrentProcess(), 0);
 }
 
-static DWORD WINAPI frame_clock(LPVOID)
+static DWORD WINAPI frame_clock(LPVOID program)
 {
     ps3_thread_name("frame clock");   /* vblank ticks, the RSX drain and presents */
     const char* title = getenv("PS3_TITLE");
@@ -186,7 +186,7 @@ static DWORD WINAPI frame_clock(LPVOID)
 
     /* Not this thread's: held by the title bar, it would hold the game. */
     origins_wide_start();
-    origins_icons_start();
+    origins_textures_start((int)(INT_PTR)program);
     rsx_d3d12_backend_window_thread(1);
     int rsx_ok = (rsx_backend_init(DISPLAY_WIDTH, DISPLAY_HEIGHT, title) == 0);
     fprintf(stderr, "[rsx] %s backend init %s\n", RSX_BACKEND_NAME,
@@ -755,7 +755,7 @@ int main(int argc, char** argv)
     origins_register();      /* after the library's, so this port's own win */
 
     g_ps3_guest_caller = harness_guest_caller;
-    CreateThread(NULL, 4u * 1024 * 1024, frame_clock, NULL, 0, NULL);
+    CreateThread(NULL, 4u * 1024 * 1024, frame_clock, (LPVOID)(INT_PTR)program, 0, NULL);
     origins_stall_log_start(&g_frames_presented);
     if (const char* w = getenv("ORIGINS_HBREAK")) {
         for (char* q = (char*)w; *q && s_hbreak_n < 4; q += *q == ',') {
