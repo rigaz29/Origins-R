@@ -2,6 +2,7 @@
 #define ORIGINS_SESSION_H
 /* Where the port's files are, the player's disc, and a game run from the launcher (session.cpp). */
 #include <stddef.h>
+#include <string>
 
 /* sys_game_process_exitspawn2 under a supervisor: the program ends with this and the next one's number (stubs.cpp). */
 #define ORIGINS_EXIT_SPAWN 0x4F520000u
@@ -11,8 +12,9 @@ extern "C" const char* origins_program_name(int program);
 
 /* The variables scripts/origins.py run sets, for a start without it: each only if it is not there yet. */
 void session_environment(void);
-/* The folder with vfs, gamedata, game-code, mods, logs and origins-r.ini: the executable's own if it has portable.txt or a
- * gamedata folder, in a source tree the one above, else %LOCALAPPDATA%\Origins-R. */
+/* The folder with vfs, gamedata, game-code, mods, logs and origins-r.ini: RECOMPLAUNCHER_DATA if that is set, the
+ * executable's own if it has portable.txt or a gamedata folder, in a source tree the one above, else
+ * %LOCALAPPDATA%\Origins-R. */
 const wchar_t* session_home(void);
 
 enum { DISC_OK, DISC_NONE, DISC_MISSING, DISC_MOUNT, DISC_OTHER, DISC_LINK };
@@ -24,6 +26,8 @@ int session_disc(void);
 int session_disc_use(const wchar_t* path);
 /* The one kept, "" for none. */
 const wchar_t* session_disc_path(void);
+/* The PS3_GAME behind it, once one of the two has said DISC_OK. */
+std::wstring session_game(void);
 /* The three decrypted programs are there. */
 int session_programs_ready(void);
 

@@ -41,6 +41,17 @@ The disc image is mounted read-only and never written to. After that `build/Orig
 games, the settings, the keyboard's keys and the trophies, with the mouse, the keyboard or a controller. It mounts the image again by itself after a restart of Windows.
 `run menu`, `run coo` and `run gos` start a program without it.
 
+## From another launcher
+
+[recomplauncher.json](recomplauncher.json) tells [RecompLauncher](https://recomplauncher.com) how to set the games up and start
+them. What it uses works from a script too:
+
+- `Origins-R.exe --prepare --disc=<image or folder> --rpcs3=<rpcs3.exe>` does steps 2 to 4 above without a window. It ends at
+  once, with 0, when the games' code is already there for this version.
+- `Origins-R.exe --play coo` (or `gos`, `menu`) starts a game without the launcher's window. `--disc=` names the disc again
+  if it has moved.
+- `RECOMPLAUNCHER_DATA=<folder>` keeps everything the port writes in that folder.
+
 ## In a game
 
 F1 (or L3 held for half a second) opens the settings; F11 switches between a window and the whole screen. Ultrawide screens: Display, Ultrawide. The buttons shown follow the controller or keyboard in use: Controls, Button pictures. Cheats have a page of their own, all off until chosen.

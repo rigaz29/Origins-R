@@ -13,9 +13,23 @@
 
 static bool exists(const std::wstring& p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }
 
+/* The folder a launcher that keeps its games' files together gives: RecompLauncher's (recomplauncher.json). Empty without. */
+static const std::wstring& given_home(void)
+{
+    static const std::wstring dir = [] {
+        wchar_t d[1024];
+        const DWORD n = GetEnvironmentVariableW(L"RECOMPLAUNCHER_DATA", d, 1024);
+        std::wstring s(d, n < 1024 ? n : 0);
+        std::replace(s.begin(), s.end(), L'/', L'\\');
+        while (!s.empty() && s.back() == L'\\') s.pop_back();
+        return s;
+    }();
+    return dir;
+}
+
 const wchar_t* session_home(void)
 {
-    static std::wstring home;
+    static std::wstring home = given_home();
     if (home.empty()) {
         wchar_t exe[MAX_PATH] = L"";
         GetModuleFileNameW(NULL, exe, MAX_PATH);
@@ -59,6 +73,10 @@ void session_environment(void)
     env_file("ORIGINS_ELF_DIR", at(L"gamedata\\elf"));
     env_file("ORIGINS_SETTINGS", at(L"origins-r.ini"));
     env_file("ORIGINS_CODE_DIR", at(L"game-code"));
+    if (!given_home().empty()) {   /* its backups leave out cache; the others it has buttons for */
+        for (const wchar_t* d : { L"cache", L"mods", L"screenshots" }) CreateDirectoryW(at(d).c_str(), NULL);
+        env_file("D3D12_SHADER_CACHE", at(L"cache\\d3d12_shader_cache.bin"));
+    }
     env_file("D3D12_SHADER_CACHE", (exists(at(L"scripts\\origins.py")) ? std::wstring(exe) : session_home()) + L"\\d3d12_shader_cache.bin");
 }
 
@@ -104,8 +122,17 @@ const wchar_t* session_disc_path(void)
     return path;
 }
 
+/* The folder with the PS3_GAME the games are played from. */
+static std::wstring& disc_root(void)
+{
+    static std::wstring dir = at(L"vfs");
+    return dir;
+}
+
+std::wstring session_game(void) { return disc_root() + L"\\PS3_GAME"; }
+
 /* The drive ("E:") Windows shows the image on, mounted first if it is not; "" if it cannot be. It stays mounted after
- * the launcher, as one opened in Explorer does. */
+ * the launcher, as one opened in Explorer does; with a given home, only until this process ends. */
 static std::wstring mount(const wchar_t* iso)
 {
     VIRTUAL_STORAGE_TYPE t = { VIRTUAL_STORAGE_TYPE_DEVICE_ISO, VIRTUAL_STORAGE_TYPE_VENDOR_MICROSOFT };
@@ -115,12 +142,14 @@ static std::wstring mount(const wchar_t* iso)
     wchar_t dev[256];
     ULONG size = sizeof dev;
     if (GetVirtualDiskPhysicalPath(h, &size, dev)) {
+        const bool stays = given_home().empty();
         e = AttachVirtualDisk(h, NULL, (ATTACH_VIRTUAL_DISK_FLAG)(ATTACH_VIRTUAL_DISK_FLAG_READ_ONLY |
-                              ATTACH_VIRTUAL_DISK_FLAG_PERMANENT_LIFETIME), 0, NULL, NULL);
+                              (stays ? ATTACH_VIRTUAL_DISK_FLAG_PERMANENT_LIFETIME : 0)), 0, NULL, NULL);
         size = sizeof dev;
         if (!e) e = GetVirtualDiskPhysicalPath(h, &size, dev);
+        if (!e && !stays) h = NULL;   /* open until the process ends, and the image mounted with it */
     }
-    CloseHandle(h);
+    if (h) CloseHandle(h);
     if (e) { printf("[disc] AttachVirtualDisk: error %lu\n", e); return L""; }
     const wchar_t* digits = wcspbrk(dev, L"0123456789");   /* \\.\CDROM1 */
     const DWORD want = digits ? wcstoul(digits, NULL, 10) : ~0u;
@@ -173,13 +202,19 @@ static int disc_open(const wchar_t* path)
         if (dir.empty()) return DISC_MOUNT;
     }
     while (!dir.empty() && dir.back() == L'\\') dir.pop_back();
+    const size_t slash = dir.find_last_of(L'\\');
+    if (slash != std::wstring::npos && !_wcsicmp(dir.c_str() + slash + 1, L"PS3_GAME")) dir.resize(slash);   /* that folder itself */
     if (is_game(dir) != 1) return DISC_OTHER;
-    return link_game(dir) ? DISC_OK : DISC_LINK;
+    if (given_home().empty()) return link_game(dir) ? DISC_OK : DISC_LINK;
+    /* No link in a folder somebody else copies, moves and deletes: it would take the disc's files for the player's. */
+    disc_root() = dir;
+    _putenv_s("PS3_VFS_ROOT", utf8(dir).c_str());
+    return DISC_OK;
 }
 
 int session_disc(void)
 {
-    if (is_game(at(L"vfs")) == 1) return DISC_OK;
+    if (is_game(disc_root()) == 1) return DISC_OK;
     const wchar_t* p = session_disc_path();
     return *p ? disc_open(p) : DISC_NONE;
 }

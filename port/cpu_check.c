@@ -26,6 +26,12 @@ static int cpu_ok(void)
 
 int origins_entry(void* peb)
 {
+    if (!cpu_ok() && GetEnvironmentVariableW(L"RECOMPLAUNCHER", NULL, 0)) {   /* it shows what is printed, or the exit code's text */
+        static const char why[] = "Origins-R needs a CPU with AVX2 and FMA3, and this PC's does not have them.\n";
+        DWORD n;
+        WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), why, sizeof why - 1, &n, NULL);
+        ExitProcess(22);
+    }
     if (!cpu_ok()) {
         MessageBoxW(NULL, L"Origins-R needs a CPU with AVX2 and FMA3, and this PC's does not have them.", L"Origins-R",
                     MB_OK | MB_ICONERROR);

@@ -3,6 +3,10 @@
  *
  *   Origins-R.exe                    the launcher (launcher.cpp)
  *   Origins-R.exe --game menu|coo|gos [--elf <file>]
+ *   Origins-R.exe --play menu|coo|gos [--disc=<image or folder>]
+ *                                    the game without the launcher's window, with its disc and its log
+ *   Origins-R.exe --prepare [--disc=<image or folder>] [--rpcs3=<rpcs3.exe>]
+ *                                    what the launcher sets up before the first game, without a window (builder.h)
  *
  * Loads the DLL with the chosen program's lifted code (game_module.h), allocates the guest's memory, loads the
  * program's ELF, starts the frame clock and runs the entry. One process runs one of the disc's three programs; the menu
@@ -24,6 +28,7 @@
 #include "launcher.h"
 #include "options.h"
 #include "session.h"
+#include "builder.h"
 #include "version.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
@@ -652,6 +657,8 @@ static void load_settings(void)
     }
     ps3_settings_load(path);
     ps3_settings_default("display", "window_size", "1280x720");
+    const char* from = getenv("RECOMPLAUNCHER_MODE");   /* started from its full-screen view, on a couch */
+    if (from && !strcmp(from, "bigpicture")) ps3_settings_default("display", "mode", "borderless");
 
     /* The runtime's own layout has the d-pad and the left stick on the same keys and none for the right stick, which
      * dodges, nor for L3 and R3. */
@@ -708,6 +715,27 @@ static void pc_line(void)
            m.ullTotalPhys >> 20, m.ullAvailPhys >> 20, v.dwBuildNumber);
 }
 
+static std::wstring wide(const char* s)   /* the code page is UTF-8: origins.manifest */
+{
+    std::wstring w((size_t)MultiByteToWideChar(CP_UTF8, 0, s, -1, NULL, 0), 0);
+    MultiByteToWideChar(CP_UTF8, 0, s, -1, &w[0], (int)w.size());
+    w.resize(wcslen(w.c_str()));
+    return w;
+}
+
+/* --play. The exit codes say why there was no game: recomplauncher.json has them. */
+enum { EXIT_NO_DISC = 20, EXIT_NOT_BUILT = 21 };
+static int play(const char* game, const std::wstring& disc)
+{
+    const int program = origins_program_index(game);
+    if (program < 0) { printf("--play menu|coo|gos\n"); return 2; }
+    if ((disc.empty() ? session_disc() : session_disc_use(disc.c_str())) != DISC_OK) return EXIT_NO_DISC;
+    if (builder_code() != CODE_READY || !session_programs_ready()) return EXIT_NOT_BUILT;
+    POINT p = {};
+    GetCursorPos(&p);   /* on the monitor the player is at */
+    return (int)session_play(program, p.x, p.y, NULL);
+}
+
 int main(int argc, char** argv)
 {
     const char* elf = NULL;
@@ -717,6 +745,17 @@ int main(int argc, char** argv)
         load_settings();
         return origins_launcher();
     }
+    const char* to_play = NULL;
+    bool prepare = false;
+    std::wstring disc, rpcs3;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--prepare"))                      prepare = true;
+        else if (!strcmp(argv[i], "--play") && i + 1 < argc)    to_play = argv[++i];
+        else if (!strncmp(argv[i], "--disc=", 7))               disc = wide(argv[i] + 7);
+        else if (!strncmp(argv[i], "--rpcs3=", 8))              rpcs3 = wide(argv[i] + 8);
+    }
+    if (prepare) return builder_prepare(disc, rpcs3);
+    if (to_play) return play(to_play, disc);
     for (int i = 1; i + 1 < argc; i++) {
         if (!strcmp(argv[i], "--game"))     game = argv[++i];
         else if (!strcmp(argv[i], "--elf")) elf = argv[++i];

@@ -9,8 +9,8 @@ for a C runtime's, so nothing of Visual Studio or the Windows SDK is needed. In 
 (scripts/package.py), beside the Python, the clang and the lifter it runs.
 
 On its own output it writes only lines for the launcher: "@progress <per mille> <seconds left, or -1> <what>",
-"@error <why>", "@done <seconds>". Everything else goes to <home>/game-code/build.log. A stopped build goes on from the
-programs it lifted and the objects it made.
+"@error <why>", after "@wrong game" or "@wrong rpcs3" if the player's file is why, "@done <seconds>". Everything else goes
+to <home>/game-code/build.log. A stopped build goes on from the programs it lifted and the objects it made.
 """
 import argparse
 import collections
@@ -73,6 +73,7 @@ class Progress:
         self.w["compile"] /= max(1, jobs)
         self.total = sum(self.w.values())
         self.cur, self.frac, self.text, self.quiet = "check", 0.0, "", True
+        self.blame = None      # the player's file a failure is because of: "game", "rpcs3"
         self.t0 = self.at = time.monotonic()
         self.shown, self.closed = 0.0, False
         self.samples = collections.deque()
@@ -163,6 +164,8 @@ def ascii_folder(path, name):
     buf = ctypes.create_unicode_buffer(1024)
     if ctypes.windll.kernel32.GetShortPathNameW(path, buf, 1024) and buf.value.isascii():
         return buf.value
+    if os.environ.get("RECOMPLAUNCHER_DATA"):    # everything stays in the folder it gave
+        o.die("RPCS3 cannot work in a folder with letters like \u00e9 in its path. Move the game to another library folder")
     other = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "Origins-R", name)
     os.makedirs(other, exist_ok=True)
     return other
@@ -375,6 +378,7 @@ def build(args, out, jobs, progress):
         for p in o.PROGRAMS.values():
             f = os.path.join(args.game, "USRDIR", p["file"])
             if not os.path.isfile(f) or o.sha256(f) != p["self"]:
+                progress.blame = "game"
                 o.die("%s is not the one of %s %s: this disc image is another version, or damaged" % (p["file"], o.TITLE_ID, o.APP_VER))
     made = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(o.WORK) for f in fs)
     need, free = max(300, NEED_MB - (made >> 20)), shutil.disk_usage(out).free >> 20
@@ -389,10 +393,14 @@ def build(args, out, jobs, progress):
             fetched = ascii_folder(os.path.join(args.home, "gamedata", "rpcs3-download"), "rpcs3-download")
             rpcs3 = fetch_rpcs3(fetched, progress)
         if not rpcs3 or not os.path.isfile(rpcs3):
+            progress.blame = "rpcs3"
             o.die("RPCS3 is needed once, to decrypt the games' programs")
         progress.phase("decrypt", "Decrypting the games' programs")
+        work = ascii_folder(os.path.join(args.home, "gamedata", "decrypt"), "decrypt")
+        progress.blame = "rpcs3"
         try:
-            o.decrypt(rpcs3, args.game, ascii_folder(os.path.join(args.home, "gamedata", "decrypt"), "decrypt"), list(o.PROGRAMS))
+            o.decrypt(rpcs3, args.game, work, list(o.PROGRAMS))
+            progress.blame = None
         finally:
             if fetched:
                 shutil.rmtree(fetched, ignore_errors=True)
@@ -469,6 +477,8 @@ def cmd_build(args):
         build(args, out, jobs, progress)
         return 0
     except SystemExit:
+        if progress.blame:
+            progress.line("@wrong " + progress.blame)
         progress.line("@error " + (o.LAST_ERROR[0] if o.LAST_ERROR else "stopped"), True)
     except BaseException as e:   # what nobody foresaw: in one line, with its trace in the log
         import traceback

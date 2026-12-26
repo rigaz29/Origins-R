@@ -100,6 +100,8 @@ static void take_line(const std::string& l, std::string& last, bool& done)
         s_state.what = l.substr((size_t)at);
     } else if (!l.compare(0, 7, "@error ")) {
         s_state.error = l.substr(7);
+    } else if (!l.compare(0, 7, "@wrong ")) {
+        s_state.wrong = l.substr(7);
     } else if (!l.compare(0, 5, "@done")) {
         done = true;
     } else if (!l.empty()) {
@@ -150,11 +152,11 @@ bool builder_start(const std::wstring& rpcs3, void (*changed)(void))
 {
     std::lock_guard<std::mutex> g(s_lock);
     if (s_state.running) return false;
-    s_state = Build{ false, false, 0, -1, "", "" };
+    s_state = Build{ false, false, 0, -1, "", "", "" };
     s_changed = changed;
     const std::wstring kit = exe_folder() + L"\\kit", home = session_home(), py = kit + L"\\python\\python.exe";
-    std::wstring line = L"\"" + py + L"\" -E -s -B -X utf8 \"" + kit + L"\\scripts\\kit.py\" build --game \"" + home +
-                        L"\\vfs\\PS3_GAME\" --home \"" + home + L"\"";
+    std::wstring line = L"\"" + py + L"\" -E -s -B -X utf8 \"" + kit + L"\\scripts\\kit.py\" build --game \"" +
+                        session_game() + L"\" --home \"" + home + L"\"";
     if (!rpcs3.empty()) line += L" --rpcs3 \"" + rpcs3 + L"\"";
     SECURITY_ATTRIBUTES sa = { sizeof sa, NULL, TRUE };
     HANDLE rd = NULL, wr = NULL;
@@ -206,4 +208,60 @@ void builder_stop(void)
     if (!s_state.running || !s_job) return;
     s_state.stopped = true;
     TerminateJobObject(s_job, 1);
+}
+
+/* --- without a window --------------------------------------------------------------------------------------------- */
+
+static int refuse(const char* input, const std::string& why)
+{
+    printf("wrong-input %s %s\n", input, why.c_str());
+    return 1;
+}
+
+int builder_prepare(const std::wstring& disc, const std::wstring& rpcs3)
+{
+    setvbuf(stdout, NULL, _IONBF, 0);
+    if (!disc.empty()) {
+        printf("progress 0 Checking the disc\n");
+        switch (session_disc_use(disc.c_str())) {
+        case DISC_OK: break;
+        case DISC_MISSING: return refuse("game", "It is not there any more.");
+        case DISC_MOUNT: return refuse("game", "Windows cannot open this disc image: it may be damaged. On Linux, where images cannot be "
+                                               "opened this way, extract it and choose the folder with PS3_GAME in it.");
+        default: return refuse("game", "This is not God of War: Origins Collection, BCUS98289, as a decrypted disc image or folder.");
+        }
+    }
+    const int code = builder_code();
+    const bool programs = session_programs_ready() != 0;
+    if (code == CODE_READY && programs) {
+        printf("progress 1 Already built\n");
+        return 0;
+    }
+    if (code == CODE_NO_KIT) {
+        printf("The kit folder is not beside Origins-R.exe. Install Origins-R again.\n");
+        return 1;
+    }
+    if (disc.empty()) return refuse("game", "The disc is needed to build the games' code for this version.");
+    if (!programs && size_of(rpcs3) <= 0) return refuse("rpcs3", "RPCS3 is needed once, to decrypt the games' programs. Choose its rpcs3.exe.");
+    DeleteFileW((code_folder() + L"\\built.txt").c_str());   /* until the new code is whole there is none */
+    static HANDLE news = CreateEventW(NULL, FALSE, FALSE, NULL);
+    const bool started = builder_start(programs ? L"" : rpcs3, [] { SetEvent(news); });
+    std::string shown;
+    Build b = builder_state();
+    for (; started && b.running; b = builder_state()) {
+        WaitForSingleObject(news, 1000);
+        char line[256], left[48] = "";
+        if (b.left >= 60) snprintf(left, sizeof left, ", about %d min left", (b.left + 30) / 60);
+        snprintf(line, sizeof line, "progress %.3f %s%s", b.permille / 1000.0, b.what.c_str(), left);
+        if (b.what.empty() || shown == line) continue;
+        shown = line;
+        printf("%s\n", line);
+    }
+    if (b.error.empty() && builder_code() == CODE_READY) {
+        printf("progress 1 Done\n");
+        return 0;
+    }
+    if (!b.wrong.empty()) return refuse(b.wrong.c_str(), b.error);
+    printf("%s\n", b.error.empty() ? "The games' code was not built." : b.error.c_str());
+    return 1;
 }
