@@ -24,6 +24,11 @@ avcodec-62.dll, avutil-60.dll
 SDL3.dll
     SDL @SDL3@, the official build, under the zlib license: SDL3.txt.
 
+amd_fidelityfx_loader_dx12.dll, amd_fidelityfx_upscaler_dx12.dll
+    AMD's signed files of the FSR SDK @FSR@, unchanged, for the scaling "AMD FSR 3.1 / 4.1". Copyright (C) Advanced Micro
+    Devices, Inc.: AMD-FSR-SDK.txt, whose first part is theirs. They may be passed on as they are, with that text, and may
+    not be taken apart.
+
 dxcompiler.dll, dxil.dll
     DirectX Shader Compiler, from the Windows SDK's redistributable files. Copyright (c) Microsoft Corporation.
 

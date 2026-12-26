@@ -10,8 +10,10 @@ static const char* const k_rscale[] = { "1", "1.3333", "2", "native" };
 static const char* const k_rscale_n[] = { "1080p, as the games draw", "1440p", "4K", "The window's size" };
 static const char* const k_shres[] = { "1", "2", "4" };
 static const char* const k_shres_n[] = { "As the games draw them", "2x", "4x" };
-static const char* const k_scale[] = { "bilinear", "sharp", "fsr1" };
-static const char* const k_scale_n[] = { "Bilinear", "Sharp bilinear", "AMD FSR 1" };
+static const char* const k_scale[] = { "bilinear", "sharp", "fsr1", "fsr3" };
+static const char* const k_scale_n[] = { "Bilinear", "Sharp bilinear", "AMD FSR 1", "AMD FSR 3.1 / 4.1" };
+static const char* const k_fsrv[] = { "auto", "3.1" };
+static const char* const k_fsrv_n[] = { "The newest the card takes", "FSR 3.1" };
 static const char* const k_level[] = { "off", "low", "medium", "high", "max" };
 static const char* const k_level_n[] = { "Off", "Low", "Medium", "High", "Max" };
 static const char* const k_aa[] = { "off", "smaa" };
@@ -55,10 +57,13 @@ static const Option k_options[] = {
     { OPT_GRAPHICS, "graphics", "shadow_resolution", "1", 1, "Shadow resolution",
       "Shadow maps drawn larger: finer shadow edges.", LIST(k_shres, k_shres_n) },
     { OPT_GRAPHICS, "graphics", "scaling", "bilinear", 0, "Scaling",
-      "How the picture is scaled to the window. FSR 1 sharpens a picture drawn smaller than the window.",
+      "How the picture is scaled to the window. FSR 3.1 / 4.1: the smoothest edges, much more work for the graphics card.",
       LIST(k_scale, k_scale_n) },
+    { OPT_GRAPHICS, "graphics", "fsr_version", "auto", 1, "FSR version",
+      "FSR 4.1 runs on a Radeon RX 6000 or newer with a recent driver, FSR 3.1 on the others. 3.1 asks less of the graphics "
+      "card.", LIST(k_fsrv, k_fsrv_n) },
     { OPT_GRAPHICS, "graphics", "sharpening", "high", 0, "FSR sharpening",
-      "The sharpening pass of FSR. Only with FSR 1 scaling.", LIST(k_level, k_level_n) },
+      "The sharpening pass of FSR. Only with one of the FSR scalings.", LIST(k_level, k_level_n) },
     { OPT_GRAPHICS, "graphics", "cas", "off", 0, "CAS sharpening",
       "AMD's contrast adaptive sharpening, for bilinear and sharp bilinear scaling: crisper detail, edges not overdone.",
       LIST(k_level, k_level_n) },
@@ -143,6 +148,13 @@ int origins_option_value(const Option& o)
         for (int i = 0; i < o.n; i++)
             if (fabs(strtod(o.values[i], &e) - d) < 1e-6 && e != o.values[i] && !*e) return i;
     return -1;
+}
+
+int origins_option_applies(const Option& o)
+{
+    const int version = !strcmp(o.key, "fsr_version");
+    if (!version && strcmp(o.key, "antialiasing")) return 1;
+    return ps3_settings_ieq(ps3_settings_str("graphics", "scaling", NULL, "bilinear"), "fsr3") ? version : !version;
 }
 
 const char* origins_option_name(const Option& o, int value) { return o.names ? o.names[value] : value ? "On" : "Off"; }

@@ -31,6 +31,9 @@ import origins as o  # noqa: E402
 DIST = os.path.join(o.ROOT, "dist")
 VC_DLLS = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 SDL3_VERSION = "3.4.22"
+FSR_VERSION = "2.4.0"   # AMD's FSR SDK: its signed DLLs, as they are
+FSR_SHA256 = {"amd_fidelityfx_loader_dx12.dll": "e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb",
+              "amd_fidelityfx_upscaler_dx12.dll": "aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace"}
 
 # FFmpeg with the decoders the runtime asks for (libs/codec) and nothing else.
 FFMPEG_VERSION = "8.1.3"
@@ -55,7 +58,7 @@ LLVM_LICENSES = ("llvm", "clang", "lld")   # llvm-project's, in ../llvm-license/
 KIT_TOOLS = ("ppu_loader.py", "ppu_lifter.py", "wrap_spu_elf.py", "spu_lifter.py", "build_spu_workloads.py", "spu_elf.py")
 KIT_FILES = ("scripts/kit.py", "scripts/origins.py", "scripts/hooks_coo.json", "scripts/hooks_gos.json", "port/game_module.c",
              "port/game_module.h")
-NOT_SYSTEM = re.compile(r"(msvcp|vcruntime|vcomp|concrt|mfc|libgcc|libstdc|libwinpthread|dxcompiler|dxil|avcodec|avutil|swres|SDL3)", re.I)
+NOT_SYSTEM = re.compile(r"(msvcp|vcruntime|vcomp|concrt|mfc|libgcc|libstdc|libwinpthread|dxcompiler|dxil|amd_fidelityfx|avcodec|avutil|swres|SDL3)", re.I)
 
 
 def git(cwd, *a):
@@ -430,6 +433,10 @@ def cmd_release(args):
     sdl = o.find_sdl3()
     if not vc or not os.path.isdir(dxc) or not sdl or not sdl.endswith(SDL3_VERSION):
         o.die("this takes Visual Studio's and the Windows SDK's redistributable files, and SDL3 %s in ../sdl3" % SDL3_VERSION)
+    fsr = o.find_fsr()
+    fsr_license = o.beside("fsr-sdk", "FidelityFX-SDK-" + FSR_VERSION, "docs", "license.md")
+    if not fsr or not os.path.isfile(fsr_license) or any(o.sha256(os.path.join(fsr, f)) != h for f, h in FSR_SHA256.items()):
+        o.die("this takes AMD's FSR SDK %s, unpacked in ../fsr-sdk" % FSR_VERSION)
     if o.cmd_build(argparse.Namespace(fresh=False, config="Release", define=[], jobs=None, target=None)):
         o.die("the build failed")
 
@@ -437,7 +444,7 @@ def cmd_release(args):
     lic = os.path.join(stage, "licenses")
     os.makedirs(lic)
     for folder, names in ((o.BUILD, (o.EXE,)), (vc[-1], VC_DLLS), (dxc, o.DXC_DLLS), (ffmpeg, [d for _, d in FFMPEG_DLLS]),
-                          (os.path.join(sdl, "lib", "x64"), ("SDL3.dll",))):
+                          (os.path.join(sdl, "lib", "x64"), ("SDL3.dll",)), (fsr, tuple(FSR_SHA256))):
         for f in names:
             shutil.copy2(os.path.join(folder, f), stage)
     shutil.copyfile(launcher_file, os.path.join(stage, "recomplauncher.json"))
@@ -447,7 +454,7 @@ def cmd_release(args):
     third = os.path.join(o.PS3RECOMP, "third_party")
     texts = [(os.path.join(o.ROOT, "LICENSE"), "Origins-R.txt"), (os.path.join(o.PS3RECOMP, "LICENSE"), "ps3recomp.txt"),
              (os.path.join(ffmpeg, "COPYING.LGPLv2.1"), "FFmpeg-LGPL-2.1.txt"), (os.path.join(ffmpeg, "FFmpeg-build.txt"), "FFmpeg-build.txt"),
-             (os.path.join(sdl, "LICENSE.txt"), "SDL3.txt"), (os.path.join(o.beside("python-embed", PYTHON), "LICENSE.txt"), "Python.txt"),
+             (os.path.join(sdl, "LICENSE.txt"), "SDL3.txt"), (fsr_license, "AMD-FSR-SDK.txt"), (os.path.join(o.beside("python-embed", PYTHON), "LICENSE.txt"), "Python.txt"),
              (os.path.join(third, "zstd", "LICENSE"), "Zstandard.txt"), (os.path.join(third, "smaa", "LICENSE.txt"), "SMAA.txt"),
              (os.path.join(third, "streamline", "license.txt"), "NVIDIA-Streamline.txt"),
              (os.path.join(third, "antilag2", "LICENSE.txt"), "AMD-Anti-Lag-2.txt")]
@@ -462,7 +469,7 @@ def cmd_release(args):
         f.write("\n".join(x.lstrip("/ ").rstrip() for x in t[a:b + 1]) + "\n")
     for src, to in (("README.txt", stage), ("THIRD-PARTY.txt", lic)):
         with open(os.path.join(to, src), "w", encoding="utf-8", newline="\r\n") as f:
-            f.write(filled(src, VERSION=ver, FFMPEG=FFMPEG_VERSION, SDL3=SDL3_VERSION, PYTHON=PYTHON, LLVM=llvm[0]))
+            f.write(filled(src, VERSION=ver, FFMPEG=FFMPEG_VERSION, SDL3=SDL3_VERSION, FSR=FSR_VERSION, PYTHON=PYTHON, LLVM=llvm[0]))
 
     o.say("looking for the game, keys and this PC in every file")
     found, bad = audit(stage)

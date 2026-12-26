@@ -66,6 +66,7 @@ PROGRAMS = {
 }
 EXIT_SPAWN = 0x4F520000     # port/stubs.cpp
 DXC_DLLS = ("dxcompiler.dll", "dxil.dll")
+FSR_DLLS = ("amd_fidelityfx_loader_dx12.dll", "amd_fidelityfx_upscaler_dx12.dll")   # libs/video/rsx_fsr3.cpp
 # This Python, for the tools: in UTF-8 mode if this one is. They write files that hold paths, read back here.
 PY = [sys.executable] + (["-X", "utf8"] if sys.flags.utf8_mode else [])
 
@@ -193,6 +194,14 @@ def find_dxc():
     if os.path.isdir(kits):
         cands += [os.path.join(kits, d, "x64") for d in sorted(os.listdir(kits), reverse=True)]
     return next((c for c in cands if c and all(os.path.isfile(os.path.join(c, f)) for f in DXC_DLLS)), None)
+
+
+def find_fsr():
+    """AMD's signed FSR DLLs: local.json's "fsr_dir", or an FSR SDK unpacked under ../fsr-sdk."""
+    cands = [load_local().get("fsr_dir")]
+    if os.path.isdir(beside("fsr-sdk")):
+        cands += [beside("fsr-sdk", d, "Kits", "FidelityFX", "signedbin") for d in sorted(os.listdir(beside("fsr-sdk")), reverse=True)]
+    return next((c for c in cands if c and all(os.path.isfile(os.path.join(c, f)) for f in FSR_DLLS)), None)
 
 
 def find_sdl3():
@@ -394,7 +403,8 @@ def cmd_doctor(args):
     clang = shutil.which("clang-cl", path=env.get("PATH"))
     check("clang-cl", clang, clang or "extract a portable LLVM to ../llvm")
     check("MSVC environment", env.get("INCLUDE"), "found" if env.get("INCLUDE") else "install VS Build Tools with C++")
-    for name, found in (("DXC", find_dxc()), ("FFmpeg", find_ffmpeg()), ("SDL3", find_sdl3()), ("RPCS3", find_rpcs3())):
+    for name, found in (("DXC", find_dxc()), ("FFmpeg", find_ffmpeg()), ("SDL3", find_sdl3()), ("FSR SDK", find_fsr()),
+                        ("RPCS3", find_rpcs3())):
         check(name, found, found or "not found")
     branch = subprocess.run(["git", "-C", PS3RECOMP, "log", "-1", "--format=%h %cs %D"], capture_output=True, text=True)
     check("ps3recomp", branch.returncode == 0, branch.stdout.strip())
@@ -616,7 +626,8 @@ def cmd_build(args):
     # Beside the exe, for a start without this script. FFmpeg's are the two it loads and what they need.
     ff = ffmpeg and os.path.join(ffmpeg, "bin")
     ff_dlls = [f for f in os.listdir(ff) if re.match(r"(avcodec|avutil|swresample)-\d+\.dll$", f)] if ff else []
-    for src, names in ((find_dxc(), DXC_DLLS), (sdl3 and os.path.join(sdl3, "lib", "x64"), ("SDL3.dll",)), (ff, ff_dlls)):
+    for src, names in ((find_dxc(), DXC_DLLS), (sdl3 and os.path.join(sdl3, "lib", "x64"), ("SDL3.dll",)), (ff, ff_dlls),
+                       (find_fsr(), FSR_DLLS)):
         for f in names if src else ():
             a, b = os.path.join(src, f), os.path.join(BUILD, f)
             if os.path.isfile(a) and (not os.path.isfile(b) or os.path.getmtime(a) != os.path.getmtime(b)):

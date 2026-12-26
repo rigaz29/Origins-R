@@ -92,15 +92,24 @@
       ],
       "defaults": { "graphics/shadow_resolution": "1" } },
     { "id": "graphics_scaling", "label": "Scaling", "group": "Graphics",
-      "help": "How the picture is scaled to the window. FSR 1 sharpens a picture drawn smaller than the window.",
+      "help": "How the picture is scaled to the window. FSR 3.1 / 4.1: the smoothest edges, much more work for the graphics card.",
       "choices": [
         { "label": "Bilinear", "set": { "graphics/scaling": "bilinear" } },
         { "label": "Sharp bilinear", "set": { "graphics/scaling": "sharp" } },
-        { "label": "AMD FSR 1", "set": { "graphics/scaling": "fsr1" } }
+        { "label": "AMD FSR 1", "set": { "graphics/scaling": "fsr1" } },
+        { "label": "AMD FSR 3.1 / 4.1", "set": { "graphics/scaling": "fsr3" } }
       ],
       "defaults": { "graphics/scaling": "bilinear" } },
+    { "id": "graphics_fsr_version", "label": "FSR version", "group": "Graphics",
+      "help": "FSR 4.1 runs on a Radeon RX 6000 or newer with a recent driver, FSR 3.1 on the others. 3.1 asks less of the graphics card.",
+      "choices": [
+        { "label": "The newest the card takes", "set": { "graphics/fsr_version": "auto" } },
+        { "label": "FSR 3.1", "set": { "graphics/fsr_version": "3.1" } }
+      ],
+      "defaults": { "graphics/fsr_version": "auto", "graphics/scaling": "bilinear" },
+      "when": { "graphics/scaling": "fsr3" } },
     { "id": "graphics_sharpening", "label": "FSR sharpening", "group": "Graphics",
-      "help": "The sharpening pass of FSR. Only with FSR 1 scaling.",
+      "help": "The sharpening pass of FSR. Only with one of the FSR scalings.",
       "choices": [
         { "label": "Off", "set": { "graphics/sharpening": "off" } },
         { "label": "Low", "set": { "graphics/sharpening": "low" } },
@@ -108,8 +117,7 @@
         { "label": "High", "set": { "graphics/sharpening": "high" } },
         { "label": "Max", "set": { "graphics/sharpening": "max" } }
       ],
-      "defaults": { "graphics/sharpening": "high", "graphics/scaling": "bilinear" },
-      "when": { "graphics/scaling": "fsr1" } },
+      "defaults": { "graphics/sharpening": "high" } },
     { "id": "graphics_cas", "label": "CAS sharpening", "group": "Graphics",
       "help": "AMD's contrast adaptive sharpening, for bilinear and sharp bilinear scaling: crisper detail, edges not overdone.",
       "choices": [

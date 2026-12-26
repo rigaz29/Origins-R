@@ -90,14 +90,23 @@ msgstr "Bayangan digambar lebih besar: tepinya lebih halus."
 msgid "Scaling"
 msgstr "Penskalaan"
 
-msgid "How the picture is scaled to the window. FSR 1 sharpens a picture drawn smaller than the window."
-msgstr "Cara gambar disesuaikan ke ukuran jendela. FSR 1 mempertajam gambar yang lebih kecil dari jendela."
+msgid "How the picture is scaled to the window. FSR 3.1 / 4.1: the smoothest edges, much more work for the graphics card."
+msgstr "Cara gambar disesuaikan ke jendela. FSR 3.1 / 4.1: tepi paling halus, tetapi jauh lebih berat bagi kartu grafis."
+
+msgid "FSR version"
+msgstr "Versi FSR"
+
+msgid "The newest the card takes"
+msgstr "Terbaru yang didukung kartu"
+
+msgid "FSR 4.1 runs on a Radeon RX 6000 or newer with a recent driver, FSR 3.1 on the others. 3.1 asks less of the graphics card."
+msgstr "FSR 4.1 berjalan di Radeon RX 6000 ke atas dengan driver terbaru, FSR 3.1 di kartu lain. 3.1 lebih ringan bagi kartu grafis."
 
 msgid "FSR sharpening"
 msgstr "Penajaman FSR"
 
-msgid "The sharpening pass of FSR. Only with FSR 1 scaling."
-msgstr "Penajaman milik FSR. Hanya dengan penskalaan FSR 1."
+msgid "The sharpening pass of FSR. Only with one of the FSR scalings."
+msgstr "Penajaman milik FSR. Hanya dengan salah satu penskalaan FSR."
 
 msgid "CAS sharpening"
 msgstr "Penajaman CAS"

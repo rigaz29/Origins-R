@@ -25,7 +25,8 @@ your files go, updating, reporting a problem.
 
 Windows 10 or 11 x64, a CPU with AVX2, a Direct3D 12 GPU, 20 GB of free disk space. Tools: Python 3.10+, CMake, Ninja, Visual Studio
 Build Tools with C++, and beside this folder a portable LLVM (`../llvm`), a shared FFmpeg (`../ffmpeg/<build>`) and
-SDL3's MSVC development package (`../sdl3/<version>`). [RPCS3](https://rpcs3.net) decrypts the executables.
+SDL3's MSVC development package (`../sdl3/<version>`); for FSR 3.1 / 4.1 also
+AMD's [FSR SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK) 2.4.0 (`../fsr-sdk/FidelityFX-SDK-2.4.0`). [RPCS3](https://rpcs3.net) decrypts the executables.
 
 ```
 git submodule update --init
@@ -57,6 +58,7 @@ them. What it uses works from a script too:
 ## In a game
 
 F1 (or L3 held for half a second) opens the settings; F11 switches between a window and the whole screen. Ultrawide screens: Display, Ultrawide. The buttons shown follow the controller or keyboard in use: Controls, Button pictures. Cheats have a page of their own, all off until chosen; one of them, Auto QTE, answers the quick time events, all of them or only the buttons to press again and again.
+AMD FSR: Graphics, Scaling. "AMD FSR 3.1 / 4.1" gives the smoothest edges and a sharper picture on a 1440p or 4K screen: FSR 4.1 on a Radeon RX 6000 or newer with a recent driver, FSR 3.1 on other cards. It is off by default, asks much more of the graphics card, and is used from the next time a game starts.
 Mods: your own pictures in place of the games' textures, and an HD pack made on your PC from your disc: [docs/MODS.md](docs/MODS.md).
 
 ## Legal

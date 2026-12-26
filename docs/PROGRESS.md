@@ -52,6 +52,13 @@
    finisher; in Ghost of Sparta the grabs of the first enemies, a minotaur's charge and its finisher. With "Repeated presses
    only" the ballista waits for the player and the gate opens; with it off nothing is answered. Not met in a game yet:
    sticks to turn, lists of presses, the ice and the fog, and the last bosses.
+   AMD FSR 3.1 / 4.1 (`graphics.scaling = fsr3`, `graphics.fsr_version`; [ps3recomp](../ps3recomp)'s `rsx_fsr3.cpp`): the
+   upscaler gets the scene, its depth and the camera of each frame. Which constant holds the camera's matrix comes from the
+   names in the disc's 24 vertex programs (`k_view_proj`: 0, 20 and 52, the last in the one that lays the shadows; without it
+   the shadows were half gone). An RX 6700 XT takes 4.1.2. Tried in the first scenes of both games at 1080p and to 4K, there
+   at 57-60 fps with the GPU 68-70% busy, where FSR 1 has 33-37%. Never drawn at less than 1080p, so it does not make a slow
+   card faster. What moves by itself has no motion of its own yet, the camera's only. Not tried: other cards, long play.
+   Frame generation is not offered: it needs the meters apart from the scene.
 9. **Release**: 0.1.0-alpha.2 is out since 26 December 2026, the second alpha of that day. The download (`scripts/package.py`) has no code of the games. The launcher takes the player's disc
    and an RPCS3, theirs or the official one downloaded and removed again, and builds the three modules on their PC with
    `scripts/kit.py`: Python, clang and the lifter are in the `kit` folder, and no Visual Studio or Windows SDK is needed. Every

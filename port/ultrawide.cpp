@@ -15,11 +15,15 @@
 
 /* The vertex constants the world-to-clip matrix, the flat one and each flat piece's own start at, in both games' programs. */
 enum { CAMERA_REG = 0, FLAT_REG = 4, FLAT_LOCAL_REG = 160 };
+/* The camera's, in the programs that lay shadows over the scene and in three small ones (k_view_proj in the disc's shaders). */
+enum { CAMERA_REG_SHADOW = 52, CAMERA_REG_SMALL = 20 };
 
 extern "C" void origins_wide_start(void)
 {
-    if (rsx_d3d12_backend_wide_ratio() == 1.0f) return;
+    /* FSR 3.1 / 4.1 (graphics.scaling = fsr3) goes by the camera at any width. */
     rsx_d3d12_backend_camera_register(CAMERA_REG, -1, -1);
+    rsx_d3d12_backend_camera_also(CAMERA_REG_SHADOW);
+    rsx_d3d12_backend_camera_also(CAMERA_REG_SMALL);
     rsx_d3d12_backend_flat_register(FLAT_REG, FLAT_LOCAL_REG);
 }
 

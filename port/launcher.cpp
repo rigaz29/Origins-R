@@ -532,7 +532,7 @@ static float draw_options(int tab, float y)
     static const float STEPPER = 270;
     for (int i = 0; i < origins_option_count(); i++) {
         const Option& o = *origins_option(i);
-        if (o.tab != tab) continue;
+        if (o.tab != tab || !origins_option_applies(o)) continue;
         const int v = origins_option_value(o);
         std::vector<std::wstring> w;
         for (int k = 0; k < o.n; k++) w.push_back(tr(origins_option_name(o, k)));

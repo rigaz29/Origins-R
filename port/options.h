@@ -21,6 +21,8 @@ const Option* origins_option(int i);
 const char* origins_option_tab(int tab);
 /* Which of the option's values the settings have now, -1 for one that is not among them. */
 int origins_option_value(const Option& o);
+/* 0 for one that does nothing beside the others: FSR's version without FSR 3.1 / 4.1, the anti-aliasing with it. */
+int origins_option_applies(const Option& o);
 /* A value's name in English: "On", "Off", or the option's own. */
 const char* origins_option_name(const Option& o, int value);
 

@@ -44,10 +44,18 @@ static volatile LONG s_key_at;       /* when the window last had a key of the me
 
 int origins_menu_open(void) { return s_open; }
 
+/* FSR 3.1 / 4.1 is made with the renderer: to it or away from it is for the next start. Between the others, at once. */
+static int scaling_waits(const Option& o)
+{
+    if (strcmp(o.key, "scaling")) return 0;
+    const int v = origins_option_value(o);
+    return !rsx_d3d12_backend_live(o.section, o.key) || (v >= 0 && !strcmp(o.values[v], "fsr3"));
+}
+
 /* A setting for the next start is always there; one for now, when this session can change it. */
 static int available(const Option& o)
 {
-    if (o.next_start || !strcmp(o.key, "mode")) return 1;
+    if (o.next_start || !strcmp(o.key, "scaling") || !strcmp(o.key, "mode")) return 1;
     if (!strcmp(o.section, "graphics") || !strcmp(o.section, "display")) return rsx_d3d12_backend_live(o.section, o.key);
     return 1;
 }
@@ -57,7 +65,7 @@ static int rows(int tab, const Option* out[MAX_ROWS])
     int n = 0;
     for (int i = 0; i < origins_option_count() && n < MAX_ROWS; i++) {
         const Option* o = origins_option(i);
-        if ((o->tab == tab || (tab == OPT_GRAPHICS && o->tab == OPT_MODS)) && available(*o)) out[n++] = o;
+        if ((o->tab == tab || (tab == OPT_GRAPHICS && o->tab == OPT_MODS)) && origins_option_applies(*o) && available(*o)) out[n++] = o;
     }
     return n;
 }
@@ -438,7 +446,8 @@ static void paint(Canvas& c)
     for (int i = 0; i < n; i++) {
         const Option& o = *r[i];
         const int chosen = i == s_row[s_tab];
-        const int y0 = U(93 + 33.5f * (float)i), y1 = y0 + U(32);
+        const float step = n > 10 ? 365.0f / (float)n : 33.5f;   /* they end above the line */
+        const int y0 = U(93 + step * (float)i), y1 = y0 + U(step - 1.5f);
         if (chosen) {
             on = &o;
             box(c, { m - U(10), y0, w - m + U(10), y1 }, C_ROW, 6.0f * s_u);
@@ -462,7 +471,7 @@ static void paint(Canvas& c)
     if (s_tab == OPT_TROPHIES) paint_trophies(c, fr, fb, fs);
     if (on) {
         std::wstring d = wide(T(on->desc));
-        if (on->next_start) d += L"\r\n" + wide(T("Takes effect the next time a game starts."));
+        if (on->next_start || scaling_waits(*on)) d += L"\r\n" + wide(T("Takes effect the next time a game starts."));
         text(c, fs, d, { m, U(468), w - m, U(574) }, C_MUTED, DT_WORDBREAK | DT_END_ELLIPSIS | DT_EDITCONTROL);
     }
     text(c, fs, wide(T("Changes are kept. F1, Esc or L3 held goes back to the game.")), { m, U(580), w - m, U(604) }, C_DIM, one);
