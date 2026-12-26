@@ -13,7 +13,7 @@ decrypted disc image or folder.
    `Origins-R.exe`. It is not signed: if Windows stops it, choose More info, then Run anyway.
 2. Choose your disc image.
 3. Choose your `rpcs3.exe`, or let the launcher download the official one. It decrypts the games' programs, once.
-4. The launcher builds the games' code on your PC: about 7 minutes on a Core i5-12400F, and 3 GB of disk while it does.
+4. The launcher builds the games' code on your PC: 5 to 9 minutes on a Core i5-12400F, and 3 GB of disk while it does.
 5. Pick a game.
 
 Windows 10 or 11 x64, a CPU with AVX2 and FMA3, a Direct3D 12 GPU, 8 GB of memory. The README.txt in the zip has the rest: where

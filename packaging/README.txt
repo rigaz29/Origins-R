@@ -24,7 +24,7 @@ FIRST START
 3. RPCS3 decrypts the games' programs, once. Choose the rpcs3.exe you have, or press Download RPCS3: the official build
    is fetched from GitHub, used and removed. It needs the Microsoft Visual C++ Redistributable (x64), and neither your
    disc nor your RPCS3 is written to. If Windows' firewall asks about rpcs3.exe, Cancel is fine: no network is needed.
-4. Then the launcher builds the games' code on your PC: about 7 minutes on a Core i5-12400F, more on a slower CPU. You
+4. Then the launcher builds the games' code on your PC: 5 to 9 minutes on a Core i5-12400F, more on a slower CPU. You
    can stop it or close the launcher; it goes on from there the next time.
 5. Pick a game. Its first start prepares the shaders, which takes a moment.
 

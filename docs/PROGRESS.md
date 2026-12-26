@@ -45,7 +45,7 @@
    nothing has to be played to get them; with a pack that colours every one, no surface of the scenes tried kept its own. It
    also makes an HD pack from the disc on the player's PC. Most textures turned out to be the PSP's at twice the size: made
    smaller first, an upscaler has something to work with.
-9. **Release**: under way. The download (`scripts/package.py`) has no code of the games. The launcher takes the player's disc
+9. **Release**: the first alpha, 0.1.0-alpha.1, is out since 26 December 2026. The download (`scripts/package.py`) has no code of the games. The launcher takes the player's disc
    and an RPCS3, theirs or the official one downloaded and removed again, and builds the three modules on their PC with
    `scripts/kit.py`: Python, clang and the lifter are in the `kit` folder, and no Visual Studio or Windows SDK is needed. Every
    file of the package is looked at first for the game's bytes, keys and traces of the PC it was made on (`audit.txt`), and the
