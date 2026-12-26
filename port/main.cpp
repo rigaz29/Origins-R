@@ -100,6 +100,7 @@ extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title
 extern "C" void rsx_d3d12_backend_open_on(int x, int y);
 extern "C" void rsx_d3d12_backend_window_thread(int on);   /* before init */
 extern "C" void origins_wide_start(void);   /* ultrawide.cpp, before init too */
+extern "C" void origins_fps_counter_start(int program);   /* fps_counter.cpp, the same */
 extern "C" void origins_textures_start(int program);   /* textures.cpp, and this */
 extern "C" int  cellSail_playing(void);
 extern "C" void ps3_audio_quiet(int on);
@@ -193,6 +194,7 @@ static DWORD WINAPI frame_clock(LPVOID program)
 
     /* Not this thread's: held by the title bar, it would hold the game. */
     origins_wide_start();
+    origins_fps_counter_start((int)(INT_PTR)program);
     origins_textures_start((int)(INT_PTR)program);
     rsx_d3d12_backend_window_thread(1);
     int rsx_ok = (rsx_backend_init(DISPLAY_WIDTH, DISPLAY_HEIGHT, title) == 0);

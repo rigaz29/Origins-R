@@ -165,8 +165,8 @@ msgstr "Menunggu penyegaran layar: gambar tidak robek."
 msgid "Frame rate display"
 msgstr "Tampilan FPS"
 
-msgid "On screen also shows frame times and the load of the processor and the graphics card."
-msgstr "Di layar juga menampilkan waktu tiap gambar serta beban prosesor dan kartu grafis."
+msgid "On screen: a small counter in the top right corner, with a line that shows late frames."
+msgstr "Di layar: penghitung kecil di pojok kanan atas, dengan garis yang menunjukkan gambar yang terlambat."
 
 msgid "Shader build indicator"
 msgstr "Penanda pembuatan shader"

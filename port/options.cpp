@@ -87,7 +87,7 @@ static const Option k_options[] = {
     { OPT_DISPLAY, "display", "vsync", "on", 0, "VSync",
       "Wait for the display's refresh: no tearing.", SWITCH },
     { OPT_DISPLAY, "display", "show_fps", "title", 0, "Frame rate display",
-      "On screen also shows frame times and the load of the processor and the graphics card.", LIST(k_fps, k_fps_n) },
+      "On screen: a small counter in the top right corner, with a line that shows late frames.", LIST(k_fps, k_fps_n) },
     { OPT_DISPLAY, "display", "shader_hint", "on", 0, "Shader build indicator",
       "A spinner in the bottom left corner while new shaders are built.", SWITCH },
 

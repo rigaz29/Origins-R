@@ -27,7 +27,9 @@
    resolution up to 4K, shadow resolution, scaling with FSR 1, sharpening, anti-aliasing, anisotropic filtering, colours,
    window or borderless, frame rate display, controls, languages. The game stands still and silent meanwhile, but for a
    movie, which goes on. Kept in `origins-r.ini`. The trophies of both games (36 each, none of them online): a notice as one
-   is earned, and a list in the menu. The launcher, `Origins-R.exe` by itself: both games and the disc's menu, the same
+   is earned, and a list in the menu. The frame rate on the screen is a small plate of its own (port/fps_counter.cpp) in the
+   top right corner, with a line of the last frames that peaks where one was late. The
+   launcher, `Origins-R.exe` by itself: both games and the disc's menu, the same
    settings, the keyboard's keys (left stick on WASD, right stick on the arrows), the trophies, three presets for the
    picture (Ultra held 60 fps in the scene of Chains of Olympus tried). The mouse, the keyboard and every controller the
    games know work it; tried with the buttons sent to it, not with controllers in the hand. It mounts the image again

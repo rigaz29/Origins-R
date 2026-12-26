@@ -214,7 +214,7 @@
       ],
       "defaults": { "display/vsync": "on" } },
     { "id": "display_show_fps", "label": "Frame rate display", "group": "Display",
-      "help": "On screen also shows frame times and the load of the processor and the graphics card.",
+      "help": "On screen: a small counter in the top right corner, with a line that shows late frames.",
       "choices": [
         { "label": "Off", "set": { "display/show_fps": "off" } },
         { "label": "In the title bar", "set": { "display/show_fps": "title" } },
