@@ -12,6 +12,7 @@ the Kit, run as the launcher runs it, does not build the DLLs. audit.txt says wh
 import argparse
 import ast
 import concurrent.futures
+import json
 import os
 import re
 import shutil
@@ -384,6 +385,28 @@ def filled(name, **values):
     return text
 
 
+def manifest():
+    """recomplauncher.json, for RecompLauncher, once it says of the settings what port/options.cpp does."""
+    path = os.path.join(o.ROOT, "recomplauncher.json")
+    with open(path, encoding="utf-8") as f:
+        m = json.load(f)
+    with open(os.path.join(o.ROOT, "port", "options.cpp"), encoding="utf-8") as f:
+        text = f.read()
+    defaults = {"%s/%s" % k[:2]: k[2] for k in re.findall(r'\{ OPT_\w+, "(\w+)", "(\w+)", "([^"]*)"', text)}
+    defaults.update(("keyboard/" + k, v) for k, v in re.findall(r'\{ "(\w+)", "[^"]+", "([^"]+)" \}', text[text.index("k_keys[]"):]))
+    values = set(re.findall(r'"([^"]*)"', text))
+    said = {}
+    for s in m["settings"]:
+        said.update(s["defaults"])
+        for k, v in [kv for c in s.get("choices", ()) for kv in c["set"].items()]:
+            if k not in defaults or v not in values:
+                o.die("recomplauncher.json: %s = %s is not in port/options.cpp" % (k, v))
+    wrong = [k for k, v in defaults.items() if said.get(k) != v and k != "launcher/after"]   # the launcher's window alone has that
+    if wrong:
+        o.die("recomplauncher.json: not port/options.cpp's defaults: " + ", ".join(wrong))
+    return path
+
+
 def cmd_release(args):
     ver = version()
     name = "Origins-R-" + ver
@@ -397,6 +420,7 @@ def cmd_release(args):
         wrong += ["%s: HEAD is not pushed" % r for r in (o.ROOT, o.PS3RECOMP) if not git(r, "branch", "-r", "--contains", "HEAD")]
         if wrong:
             o.die("not a release tree:\n  " + "\n  ".join(wrong))
+    launcher_file = manifest()
     ffmpeg = FFMPEG_HOME
     if not all(os.path.isfile(os.path.join(ffmpeg, d)) for _, d in FFMPEG_DLLS):
         o.die("run `package.py ffmpeg` first")
@@ -416,6 +440,7 @@ def cmd_release(args):
                           (os.path.join(sdl, "lib", "x64"), ("SDL3.dll",))):
         for f in names:
             shutil.copy2(os.path.join(folder, f), stage)
+    shutil.copyfile(launcher_file, os.path.join(stage, "recomplauncher.json"))
     kit_dir = os.path.join(stage, "kit")
     kit_name = kit_tree(kit_dir)
     llvm = llvm_version(kit.llvm_bin())

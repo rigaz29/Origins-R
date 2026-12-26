@@ -42,6 +42,13 @@ Settings, saves, shaders, logs and the games' code are in %LOCALAPPDATA%\Origins
 put an empty file named portable.txt beside Origins-R.exe before the first start.
 
 
+WITH RECOMPLAUNCHER
+
+RecompLauncher (https://recomplauncher.com) reads the recomplauncher.json here: it asks for your disc image and your
+rpcs3.exe, runs the steps above and starts each game directly. Everything then stays in the recompdata folder of the
+game's folder there. To go on with saves from before, copy gamedata\dev_hdd0 from %LOCALAPPDATA%\Origins-R into it.
+
+
 TO UPDATE
 
 Unpack the new version over this folder, or into a new one. Your files stay where they are, and the games' code is built
