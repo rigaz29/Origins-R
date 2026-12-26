@@ -1,5 +1,7 @@
 # Origins-R
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A PC port of *God of War: Origins Collection* (PS3, BCUS98289): *Chains of Olympus* and *Ghost of Sparta*, by static
 recompilation on [ps3recomp](https://github.com/rigaz29/ps3recomp). An alpha: neither game has been played from start to finish on it.
 [docs/PROGRESS.md](docs/PROGRESS.md) has what was tried.
