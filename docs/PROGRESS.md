@@ -50,6 +50,8 @@
    `scripts/kit.py`: Python, clang and the lifter are in the `kit` folder, and no Visual Studio or Windows SDK is needed. Every
    file of the package is looked at first for the game's bytes, keys and traces of the PC it was made on (`audit.txt`), and the
    packed Kit has to build the modules, from a folder with brackets in its name into one with accented letters.
+   RecompLauncher can set the games up and start them (`recomplauncher.json`, from the next release on): tried with its
+   arguments and folders on Windows, not yet in RecompLauncher itself, nor through Proton on Linux.
 
 ## Found on the way
 

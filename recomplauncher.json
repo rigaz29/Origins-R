@@ -1,0 +1,407 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Origins-R",
+  "repo": "rigaz29/Origins-R",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "God of War: Origins Collection for PS3, BCUS98289 (US): a decrypted disc image (.iso), or its folder with PS3_GAME.",
+      "help": "Keep it where it is: the games' files are read from it while you play.",
+      "formats": [{ "type": "file", "extensions": ["iso"] }, { "type": "folder" }],
+      "check": { "ids": ["BCUS98289"] }
+    },
+    {
+      "id": "rpcs3",
+      "role": "other",
+      "label": "Your rpcs3.exe (RPCS3 for Windows, from rpcs3.net)",
+      "help": "It decrypts the games' programs, once. Your RPCS3 and its settings are not changed.",
+      "formats": [{ "type": "file", "extensions": ["exe"] }]
+    }
+  ],
+  "prepare": {
+    "program": ["Origins-R.exe"],
+    "args": ["--prepare", "--disc={input:game}", "--rpcs3={input:rpcs3}"],
+    "label": "The games' code, built on your PC from your disc",
+    "done": [
+      "{data}/game-code/built.txt",
+      "{data}/game-code/origins_menu.dll",
+      "{data}/game-code/origins_coo.dll",
+      "{data}/game-code/origins_gos.dll"
+    ]
+  },
+  "start": {
+    "program": ["Origins-R.exe"],
+    "args": ["--disc={input:game}"],
+    "opens": "game"
+  },
+  "games": [
+    { "id": "coo", "name": "God of War: Chains of Olympus", "console": "ps3", "args": ["--play", "coo"], "opens": "game" },
+    { "id": "gos", "name": "God of War: Ghost of Sparta", "console": "ps3", "args": ["--play", "gos"], "opens": "game" }
+  ],
+  "saves": [
+    "{data}/gamedata/dev_hdd0/home/00000001/savedata",
+    "{data}/gamedata/dev_hdd0/home/00000001/trophy",
+    "{data}/origins-r.ini"
+  ],
+  "folders": {
+    "logs": [{ "path": "{data}/logs" }],
+    "mods": [{ "path": "{data}/mods" }],
+    "screenshots": [{ "path": "{data}/screenshots" }]
+  },
+  "actions": [
+    { "id": "mods", "label": "Open Mods Folder", "open": "mods" },
+    { "id": "screenshots", "label": "Open Screenshots Folder", "open": "screenshots" },
+    { "id": "logs", "label": "Open Logs Folder", "open": "logs" }
+  ],
+  "exit_codes": {
+    "20": "It couldn't open your copy of the game. Pick the disc image or folder again on the game's page.",
+    "21": "The games' code is not built yet, or not for this version. Set the game up again.",
+    "22": "This PC's processor does not have AVX2 and FMA3, which Origins-R needs."
+  },
+  "system": {
+    "windows": { "version": "10", "graphics": { "d3d12": "11_0" } },
+    "minimum": {
+      "os": "Windows 10 or 11, 64-bit",
+      "cpu": "A CPU with AVX2 and FMA3",
+      "cpu_features": ["avx2"],
+      "gpu": "A graphics card with Direct3D 12",
+      "ram": "8 GB",
+      "storage": "3 GB while the games' code is built, 0.5 GB after that"
+    }
+  },
+  "config": [{ "id": "main", "format": "ini", "file": [{ "path": "{data}/origins-r.ini" }] }],
+  "groups": [{ "id": "Cheats", "advanced": true }],
+  "settings": [
+    { "id": "graphics_render_scale", "label": "Internal resolution", "group": "Graphics",
+      "help": "What the scene is drawn at. Higher is sharper and costs the graphics card more.",
+      "choices": [
+        { "label": "1080p, as the games draw", "set": { "graphics/render_scale": "1" } },
+        { "label": "1440p", "set": { "graphics/render_scale": "1.3333" } },
+        { "label": "4K", "set": { "graphics/render_scale": "2" } },
+        { "label": "The window's size", "set": { "graphics/render_scale": "native" } }
+      ],
+      "defaults": { "graphics/render_scale": "1" } },
+    { "id": "graphics_shadow_resolution", "label": "Shadow resolution", "group": "Graphics",
+      "help": "Shadow maps drawn larger: finer shadow edges.",
+      "choices": [
+        { "label": "As the games draw them", "set": { "graphics/shadow_resolution": "1" } },
+        { "label": "2x", "set": { "graphics/shadow_resolution": "2" } },
+        { "label": "4x", "set": { "graphics/shadow_resolution": "4" } }
+      ],
+      "defaults": { "graphics/shadow_resolution": "1" } },
+    { "id": "graphics_scaling", "label": "Scaling", "group": "Graphics",
+      "help": "How the picture is scaled to the window. FSR 1 sharpens a picture drawn smaller than the window.",
+      "choices": [
+        { "label": "Bilinear", "set": { "graphics/scaling": "bilinear" } },
+        { "label": "Sharp bilinear", "set": { "graphics/scaling": "sharp" } },
+        { "label": "AMD FSR 1", "set": { "graphics/scaling": "fsr1" } }
+      ],
+      "defaults": { "graphics/scaling": "bilinear" } },
+    { "id": "graphics_sharpening", "label": "FSR sharpening", "group": "Graphics",
+      "help": "The sharpening pass of FSR. Only with FSR 1 scaling.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/sharpening": "off" } },
+        { "label": "Low", "set": { "graphics/sharpening": "low" } },
+        { "label": "Medium", "set": { "graphics/sharpening": "medium" } },
+        { "label": "High", "set": { "graphics/sharpening": "high" } },
+        { "label": "Max", "set": { "graphics/sharpening": "max" } }
+      ],
+      "defaults": { "graphics/sharpening": "high", "graphics/scaling": "bilinear" },
+      "when": { "graphics/scaling": "fsr1" } },
+    { "id": "graphics_cas", "label": "CAS sharpening", "group": "Graphics",
+      "help": "AMD's contrast adaptive sharpening, for bilinear and sharp bilinear scaling: crisper detail, edges not overdone.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/cas": "off" } },
+        { "label": "Low", "set": { "graphics/cas": "low" } },
+        { "label": "Medium", "set": { "graphics/cas": "medium" } },
+        { "label": "High", "set": { "graphics/cas": "high" } },
+        { "label": "Max", "set": { "graphics/cas": "max" } }
+      ],
+      "defaults": { "graphics/cas": "off" } },
+    { "id": "graphics_antialiasing", "label": "Anti-aliasing", "group": "Graphics",
+      "help": "Smooths jagged edges after a frame is drawn. Costs next to nothing.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/antialiasing": "off" } },
+        { "label": "SMAA", "set": { "graphics/antialiasing": "smaa" } }
+      ],
+      "defaults": { "graphics/antialiasing": "off" } },
+    { "id": "graphics_anisotropy", "label": "Anisotropic filtering", "group": "Graphics",
+      "help": "Sharper textures seen at an angle.",
+      "choices": [
+        { "label": "As the games set it", "set": { "graphics/anisotropy": "game" } },
+        { "label": "2x", "set": { "graphics/anisotropy": "2" } },
+        { "label": "4x", "set": { "graphics/anisotropy": "4" } },
+        { "label": "8x", "set": { "graphics/anisotropy": "8" } },
+        { "label": "16x", "set": { "graphics/anisotropy": "16" } }
+      ],
+      "defaults": { "graphics/anisotropy": "game" } },
+    { "id": "graphics_vibrance", "label": "Colour vibrance", "group": "Graphics",
+      "help": "Livelier colours: the dull ones raised the most, strong ones far less.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/vibrance": "off" } },
+        { "label": "Low", "set": { "graphics/vibrance": "low" } },
+        { "label": "Medium", "set": { "graphics/vibrance": "medium" } },
+        { "label": "High", "set": { "graphics/vibrance": "high" } },
+        { "label": "Max", "set": { "graphics/vibrance": "max" } }
+      ],
+      "defaults": { "graphics/vibrance": "off" } },
+    { "id": "graphics_contrast", "label": "Contrast", "group": "Graphics",
+      "help": "Lit surfaces and highlights stand out more; deep shadows keep their detail.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/contrast": "off" } },
+        { "label": "Low", "set": { "graphics/contrast": "low" } },
+        { "label": "Medium", "set": { "graphics/contrast": "medium" } },
+        { "label": "High", "set": { "graphics/contrast": "high" } },
+        { "label": "Max", "set": { "graphics/contrast": "max" } }
+      ],
+      "defaults": { "graphics/contrast": "off" } },
+    { "id": "graphics_deband", "label": "Debanding", "group": "Graphics",
+      "help": "Smooths the steps in dark gradients, fog and skies, with a fine grain.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/deband": "off" } },
+        { "label": "On", "set": { "graphics/deband": "on" } }
+      ],
+      "defaults": { "graphics/deband": "off" } },
+    { "id": "mods_use", "label": "Texture mods", "group": "Graphics",
+      "help": "Your pictures and HD packs for the games' textures. In a game, close the menu to see it.",
+      "choices": [
+        { "label": "Off", "set": { "mods/use": "off" } },
+        { "label": "On", "set": { "mods/use": "on" } }
+      ],
+      "defaults": { "mods/use": "on" } },
+    { "id": "display_mode", "label": "Window", "group": "Display",
+      "help": "Borderless covers the whole screen. F11 switches it too.",
+      "choices": [
+        { "label": "Windowed", "set": { "display/mode": "windowed" } },
+        { "label": "Borderless fullscreen", "set": { "display/mode": "borderless" } }
+      ],
+      "defaults": { "display/mode": "windowed" } },
+    { "id": "display_window_size", "label": "Window size", "group": "Display",
+      "help": "In windowed mode. The window can also be dragged to any size.",
+      "choices": [
+        { "label": "1280 x 720", "set": { "display/window_size": "1280x720" } },
+        { "label": "1600 x 900", "set": { "display/window_size": "1600x900" } },
+        { "label": "1920 x 1080", "set": { "display/window_size": "1920x1080" } },
+        { "label": "2560 x 1080", "set": { "display/window_size": "2560x1080" } },
+        { "label": "2560 x 1440", "set": { "display/window_size": "2560x1440" } },
+        { "label": "3440 x 1440", "set": { "display/window_size": "3440x1440" } },
+        { "label": "3840 x 2160", "set": { "display/window_size": "3840x2160" } }
+      ],
+      "defaults": { "display/window_size": "1280x720", "display/mode": "windowed" },
+      "when": { "display/mode": "windowed" } },
+    { "id": "display_ultrawide", "label": "Ultrawide", "group": "Display",
+      "help": "On a screen or window wider than 16:9 the scene fills it. Menus and movies stay in the middle.",
+      "choices": [
+        { "label": "Off", "set": { "display/ultrawide": "off" } },
+        { "label": "On", "set": { "display/ultrawide": "on" } }
+      ],
+      "defaults": { "display/ultrawide": "off" } },
+    { "id": "display_vsync", "label": "VSync", "group": "Display",
+      "help": "Wait for the display's refresh: no tearing.",
+      "choices": [
+        { "label": "Off", "set": { "display/vsync": "off" } },
+        { "label": "On", "set": { "display/vsync": "on" } }
+      ],
+      "defaults": { "display/vsync": "on" } },
+    { "id": "display_show_fps", "label": "Frame rate display", "group": "Display",
+      "help": "On screen also shows frame times and the load of the processor and the graphics card.",
+      "choices": [
+        { "label": "Off", "set": { "display/show_fps": "off" } },
+        { "label": "In the title bar", "set": { "display/show_fps": "title" } },
+        { "label": "On screen", "set": { "display/show_fps": "overlay" } }
+      ],
+      "defaults": { "display/show_fps": "title" } },
+    { "id": "display_shader_hint", "label": "Shader build indicator", "group": "Display",
+      "help": "A spinner in the bottom left corner while new shaders are built.",
+      "choices": [
+        { "label": "Off", "set": { "display/shader_hint": "off" } },
+        { "label": "On", "set": { "display/shader_hint": "on" } }
+      ],
+      "defaults": { "display/shader_hint": "on" } },
+    { "id": "input_device", "label": "Device", "group": "Controls",
+      "help": "Which devices play the games. With the first, either one does at any time.",
+      "choices": [
+        { "label": "Controller and keyboard", "set": { "input/device": "auto" } },
+        { "label": "Controller only", "set": { "input/device": "pad" } },
+        { "label": "Keyboard only", "set": { "input/device": "keyboard" } }
+      ],
+      "defaults": { "input/device": "auto" } },
+    { "id": "input_button_icons", "label": "Button pictures", "group": "Controls",
+      "help": "In the games: those of the controller or keyboard last used, or always the same.",
+      "choices": [
+        { "label": "The device in use", "set": { "input/button_icons": "auto" } },
+        { "label": "PlayStation", "set": { "input/button_icons": "playstation" } },
+        { "label": "Xbox", "set": { "input/button_icons": "xbox" } },
+        { "label": "Nintendo", "set": { "input/button_icons": "nintendo" } },
+        { "label": "Keyboard", "set": { "input/button_icons": "keyboard" } }
+      ],
+      "defaults": { "input/button_icons": "auto" } },
+    { "id": "input_vibration", "label": "Vibration", "group": "Controls",
+      "help": "Controller rumble.",
+      "choices": [
+        { "label": "Off", "set": { "input/vibration": "off" } },
+        { "label": "On", "set": { "input/vibration": "on" } }
+      ],
+      "defaults": { "input/vibration": "on" } },
+    { "id": "input_deadzone", "label": "Stick dead zone", "group": "Controls",
+      "help": "How far a stick moves before it counts.",
+      "choices": [
+        { "label": "10%", "set": { "input/deadzone": "0.10" } },
+        { "label": "15%", "set": { "input/deadzone": "0.15" } },
+        { "label": "20%", "set": { "input/deadzone": "0.20" } },
+        { "label": "24%", "set": { "input/deadzone": "0.24" } },
+        { "label": "30%", "set": { "input/deadzone": "0.30" } },
+        { "label": "35%", "set": { "input/deadzone": "0.35" } },
+        { "label": "40%", "set": { "input/deadzone": "0.40" } }
+      ],
+      "defaults": { "input/deadzone": "0.24" } },
+    { "id": "input_enter_button", "label": "Confirm button", "group": "Controls",
+      "help": "The button that confirms in the system's own questions and in this menu.",
+      "choices": [
+        { "label": "Cross", "set": { "input/enter_button": "cross" } },
+        { "label": "Circle", "set": { "input/enter_button": "circle" } }
+      ],
+      "defaults": { "input/enter_button": "cross" } },
+    { "id": "keyboard", "label": "Keyboard", "group": "Controls",
+      "help": "The keys and mouse buttons for the controller's buttons. The mouse wheel is not one of them.",
+      "bindings": {
+        "separator": ", ", "max": 2,
+        "names": { "Return": "Enter", "Page Up": "PageUp", "Page Down": "PageDown", "Mouse Left": "MouseLeft", "Mouse Right": "MouseRight",
+                   "Mouse Middle": "MouseMiddle", "Mouse 4": "Mouse4", "Mouse 5": "Mouse5" },
+        "actions": [
+          { "label": "Left stick up", "key": "keyboard/lstick_up" },
+          { "label": "Left stick down", "key": "keyboard/lstick_down" },
+          { "label": "Left stick left", "key": "keyboard/lstick_left" },
+          { "label": "Left stick right", "key": "keyboard/lstick_right" },
+          { "label": "Right stick up", "key": "keyboard/rstick_up" },
+          { "label": "Right stick down", "key": "keyboard/rstick_down" },
+          { "label": "Right stick left", "key": "keyboard/rstick_left" },
+          { "label": "Right stick right", "key": "keyboard/rstick_right" },
+          { "label": "D-pad up", "key": "keyboard/up" },
+          { "label": "D-pad right", "key": "keyboard/right" },
+          { "label": "D-pad down", "key": "keyboard/down" },
+          { "label": "D-pad left", "key": "keyboard/left" },
+          { "label": "Cross", "key": "keyboard/cross" },
+          { "label": "Circle", "key": "keyboard/circle" },
+          { "label": "Square", "key": "keyboard/square" },
+          { "label": "Triangle", "key": "keyboard/triangle" },
+          { "label": "L1", "key": "keyboard/l1" },
+          { "label": "R1", "key": "keyboard/r1" },
+          { "label": "L2", "key": "keyboard/l2" },
+          { "label": "R2", "key": "keyboard/r2" },
+          { "label": "L3", "key": "keyboard/l3" },
+          { "label": "R3", "key": "keyboard/r3" },
+          { "label": "Start", "key": "keyboard/start" },
+          { "label": "Select", "key": "keyboard/select" }
+        ]
+      },
+      "defaults": {
+        "keyboard/lstick_up": "W",
+        "keyboard/lstick_down": "S",
+        "keyboard/lstick_left": "A",
+        "keyboard/lstick_right": "D",
+        "keyboard/rstick_up": "Up",
+        "keyboard/rstick_down": "Down",
+        "keyboard/rstick_left": "Left",
+        "keyboard/rstick_right": "Right",
+        "keyboard/up": "1",
+        "keyboard/right": "2",
+        "keyboard/down": "3",
+        "keyboard/left": "4",
+        "keyboard/cross": "Space",
+        "keyboard/circle": "L, F",
+        "keyboard/square": "J, MouseLeft",
+        "keyboard/triangle": "K, MouseRight",
+        "keyboard/l1": "LShift",
+        "keyboard/r1": "E",
+        "keyboard/l2": "Q",
+        "keyboard/r2": "R",
+        "keyboard/l3": "C",
+        "keyboard/r3": "V",
+        "keyboard/start": "Enter",
+        "keyboard/select": "Tab"
+      } },
+    { "id": "system_menu_language", "label": "Menu language", "group": "System",
+      "help": "The language of the menu F1 opens in a game.",
+      "choices": [
+        { "label": "Windows language", "set": { "system/menu_language": "auto" } },
+        { "label": "English", "set": { "system/menu_language": "en" } },
+        { "label": "Bahasa Indonesia", "set": { "system/menu_language": "id" } }
+      ],
+      "defaults": { "system/menu_language": "auto" } },
+    { "id": "system_language", "label": "Game language", "group": "System",
+      "help": "Text and speech of the games. This disc has English, French and Spanish.",
+      "choices": [
+        { "label": "Windows language", "set": { "system/language": "auto" } },
+        { "label": "English", "set": { "system/language": "en" } },
+        { "label": "French", "set": { "system/language": "fr" } },
+        { "label": "Spanish", "set": { "system/language": "es" } }
+      ],
+      "defaults": { "system/language": "auto" } },
+    { "id": "system_mute_background", "label": "Mute in the background", "group": "System",
+      "help": "No sound while another program's window is in front. The game runs on.",
+      "choices": [
+        { "label": "Off", "set": { "system/mute_background": "off" } },
+        { "label": "On", "set": { "system/mute_background": "on" } }
+      ],
+      "defaults": { "system/mute_background": "off" } },
+    { "id": "trophies_notices", "label": "Trophy notices", "group": "System",
+      "help": "A notice over the game when a trophy is earned. Without it they are earned all the same.",
+      "choices": [
+        { "label": "Off", "set": { "trophies/notices": "off" } },
+        { "label": "On", "set": { "trophies/notices": "on" } }
+      ],
+      "defaults": { "trophies/notices": "on" } },
+    { "id": "cheats_damage_taken", "label": "Damage Kratos takes", "group": "Cheats",
+      "help": "None is infinite health. Deep falls and some scripted ends still kill.",
+      "choices": [
+        { "label": "As in the game", "set": { "cheats/damage_taken": "1" } },
+        { "label": "Half", "set": { "cheats/damage_taken": "0.5" } },
+        { "label": "A quarter", "set": { "cheats/damage_taken": "0.25" } },
+        { "label": "None", "set": { "cheats/damage_taken": "0" } }
+      ],
+      "defaults": { "cheats/damage_taken": "1" } },
+    { "id": "cheats_damage_dealt", "label": "Damage Kratos deals", "group": "Cheats",
+      "help": "To enemies. With one hit, bosses take 5x, so that their fights run in order.",
+      "choices": [
+        { "label": "As in the game", "set": { "cheats/damage_dealt": "1" } },
+        { "label": "2x", "set": { "cheats/damage_dealt": "2" } },
+        { "label": "5x", "set": { "cheats/damage_dealt": "5" } },
+        { "label": "One hit", "set": { "cheats/damage_dealt": "kill" } }
+      ],
+      "defaults": { "cheats/damage_dealt": "1" } },
+    { "id": "cheats_orbs_gain", "label": "Red orbs picked up", "group": "Cheats",
+      "help": "Each red orb that comes in counts for more.",
+      "choices": [
+        { "label": "As in the game", "set": { "cheats/orbs_gain": "1" } },
+        { "label": "2x", "set": { "cheats/orbs_gain": "2" } },
+        { "label": "3x", "set": { "cheats/orbs_gain": "3" } },
+        { "label": "5x", "set": { "cheats/orbs_gain": "5" } },
+        { "label": "10x", "set": { "cheats/orbs_gain": "10" } }
+      ],
+      "defaults": { "cheats/orbs_gain": "1" } },
+    { "id": "cheats_max_orbs", "label": "Always 999,999 red orbs", "group": "Cheats",
+      "help": "Buy every upgrade. The orbs stay in the save once the game is saved.",
+      "choices": [
+        { "label": "Off", "set": { "cheats/max_orbs": "off" } },
+        { "label": "On", "set": { "cheats/max_orbs": "on" } }
+      ],
+      "defaults": { "cheats/max_orbs": "off" } },
+    { "id": "cheats_infinite_magic", "label": "Infinite magic", "group": "Cheats",
+      "help": "Spells cost nothing. Kratos has to have one first.",
+      "choices": [
+        { "label": "Off", "set": { "cheats/infinite_magic": "off" } },
+        { "label": "On", "set": { "cheats/infinite_magic": "on" } }
+      ],
+      "defaults": { "cheats/infinite_magic": "off" } },
+    { "id": "cheats_infinite_fire", "label": "Infinite Thera's Bane", "group": "Cheats",
+      "help": "Ghost of Sparta: the fire of the blades does not run out.",
+      "choices": [
+        { "label": "Off", "set": { "cheats/infinite_fire": "off" } },
+        { "label": "On", "set": { "cheats/infinite_fire": "on" } }
+      ],
+      "defaults": { "cheats/infinite_fire": "off" } }
+  ]
+}
