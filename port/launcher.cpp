@@ -469,6 +469,9 @@ static void draw_play(void)
 {
     const Build b = builder_state();
     const int step = step_now(b);
+    static int was = STEP_PLAY;
+    if (step != was) s_focus[P_PLAY] = 0;   /* on what the new step is for, or on Play */
+    was = step;
     const float foot = step == STEP_PLAY ? FOOT : FOOT_STEP;
     art_worlds(s_at);
     draw_game(0, 1 - s_at, H - foot - 40, step);
@@ -810,6 +813,7 @@ static void page(int p)
     s_capture = -1;
     if (p == P_TROPHIES) s_scroll = 0;
     if (p == P_MODS) s_mods = origins_mods();
+    if (p == P_PLAY) s_focus[p] = 0;
 }
 
 /* The chain moves over to the other game, at once if Windows is told to leave out such things. */
