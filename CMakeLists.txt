@@ -85,20 +85,21 @@ add_executable(Origins-R
     port/session.cpp
     port/builder.cpp
     port/launcher.cpp
+    port/launcher_art.cpp
     port/cpu_check.c
     port/game_module_host.c
     port/app.rc
     ${PS3RECOMP_SCAFFOLD}
     ${HLE_NID_TABLE})
 set_source_files_properties(port/app.rc PROPERTIES OBJECT_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/port/origins.manifest;${CMAKE_CURRENT_SOURCE_DIR}/port/lang/id.po")
+    "${CMAKE_CURRENT_SOURCE_DIR}/port/origins.manifest;${CMAKE_CURRENT_SOURCE_DIR}/port/origins.ico;${CMAKE_CURRENT_SOURCE_DIR}/port/lang/id.po")
 set_source_files_properties(port/options.cpp port/game_menu.cpp port/i18n.cpp port/trophies.cpp
     port/session.cpp port/launcher.cpp PROPERTIES COMPILE_OPTIONS "/utf-8")
 set_source_files_properties(port/cpu_check.c PROPERTIES COMPILE_DEFINITIONS "")
 target_include_directories(Origins-R PRIVATE "${RECOMP_ROOT}/menu" ${port_includes})
 target_compile_options(Origins-R PRIVATE ${port_options} $<$<COMPILE_LANGUAGE:CXX>:/Zc:tlsGuards->)
 target_link_libraries(Origins-R PRIVATE ps3recomp_runtime dbghelp user32 gdi32 winmm d2d1 dwrite dwmapi shell32
-    ole32 virtdisk)
+    ole32 virtdisk dxgi)
 set_target_properties(Origins-R PROPERTIES LINKER_LANGUAGE CXX)
 target_link_options(Origins-R PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:origins_entry /MANIFEST:NO "/MAP:${CMAKE_BINARY_DIR}/Origins-R.map")
 

@@ -33,7 +33,7 @@ IN A GAME
 
 F1, or L3 held for half a second, opens the settings. F11 switches between a window and the whole screen, F12 takes a
 screenshot. Xbox controllers work, and PlayStation, Nintendo and others through SDL3; the keyboard's keys are on the
-launcher's Controls page.
+launcher's Controls page. The launcher takes a controller too: A plays, left and right choose the game, LB and RB the page.
 
 
 WHERE YOUR FILES GO

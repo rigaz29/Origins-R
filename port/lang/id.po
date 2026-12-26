@@ -328,7 +328,7 @@ msgid "The games' code is from another version. It has to be built again, in abo
 msgstr "Kode game ini dari versi lain, jadi harus dibuat lagi, sekitar 10 menit."
 
 msgid "The games' code is built on this PC from your disc, once: about 10 minutes."
-msgstr "Kode game dibuat di PC ini dari disc Anda, sekali saja: sekitar 10 menit."
+msgstr "Kode game dibuat di PC ini dari disk Anda, sekali saja: sekitar 10 menit."
 
 msgid "Build"
 msgstr "Buat"
@@ -380,9 +380,6 @@ msgstr "RPCS3 membutuhkan Microsoft Visual C++ Redistributable (x64). Pasang dul
 
 msgid "RPCS3 could not be downloaded. Is the internet reachable? You can also choose your own rpcs3.exe"
 msgstr "RPCS3 tidak dapat diunduh. Apakah internet tersambung? Anda juga bisa memilih rpcs3.exe sendiri"
-
-msgid "Arrows: choose\nEnter: open\nPgUp, PgDn: page"
-msgstr "Panah: pilih\nEnter: buka\nPgUp, PgDn: halaman"
 
 msgid "Keyboard"
 msgstr "Keyboard"
@@ -608,3 +605,45 @@ msgstr "%d gambar, %d MB"
 
 msgid "No mods yet."
 msgstr "Belum ada mod."
+
+msgid "Light"
+msgstr "Ringan"
+
+msgid "Balanced"
+msgstr "Seimbang"
+
+msgid "Ultra"
+msgstr "Ultra"
+
+msgid "Custom"
+msgstr "Khusus"
+
+msgid "Picture"
+msgstr "Gambar"
+
+msgid "Ready to play"
+msgstr "Siap dimainkan"
+
+msgid "Last save"
+msgstr "Simpanan terakhir"
+
+msgid "None yet"
+msgstr "Belum ada"
+
+msgid "%d of %d"
+msgstr "%d dari %d"
+
+msgid "Choose"
+msgstr "Pilih"
+
+msgid "Keyboard and mouse"
+msgstr "Keyboard dan mouse"
+
+msgid "Xbox controller"
+msgstr "Kontroler Xbox"
+
+msgid "PlayStation controller"
+msgstr "Kontroler PlayStation"
+
+msgid "Nintendo controller"
+msgstr "Kontroler Nintendo"

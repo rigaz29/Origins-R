@@ -38,7 +38,7 @@ python scripts/origins.py run menu
 ```
 
 The disc image is mounted read-only and never written to. After that `build/Origins-R.exe` opens the launcher: the two
-games, the settings, the keyboard's keys and the trophies. It mounts the image again by itself after a restart of Windows.
+games, the settings, the keyboard's keys and the trophies, with the mouse, the keyboard or a controller. It mounts the image again by itself after a restart of Windows.
 `run menu`, `run coo` and `run gos` start a program without it.
 
 ## In a game

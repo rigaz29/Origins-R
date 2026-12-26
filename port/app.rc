@@ -1,4 +1,6 @@
 #include <windows.h>
+/* The window of the games takes 1, too. scripts/icon.py draws it. */
+1 ICON "origins.ico"
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "origins.manifest"
 /* Translations, gettext .po files (i18n.cpp reads them by these numbers). */
 301 RCDATA "lang/id.po"

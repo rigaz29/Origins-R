@@ -28,7 +28,9 @@
    window or borderless, frame rate display, controls, languages. The game stands still and silent meanwhile, but for a
    movie, which goes on. Kept in `origins-r.ini`. The trophies of both games (36 each, none of them online): a notice as one
    is earned, and a list in the menu. The launcher, `Origins-R.exe` by itself: both games and the disc's menu, the same
-   settings, the keyboard's keys (left stick on WASD, right stick on the arrows), the trophies. It mounts the image again
+   settings, the keyboard's keys (left stick on WASD, right stick on the arrows), the trophies, three presets for the
+   picture (Ultra held 60 fps in the scene of Chains of Olympus tried). The mouse, the keyboard and every controller the
+   games know work it; tried with the buttons sent to it, not with controllers in the hand. It mounts the image again
    after a restart of Windows, and comes back when a game is closed or fails. Ultrawide (`display.ultrawide`): the
    camera's aspect is widened wherever the games read it (`scripts/hooks_coo.json`, `hooks_gos.json`,
    `port/ultrawide.cpp`), so the scene fills the screen and nothing is missing at its sides; what is flat stays 16:9 in the
