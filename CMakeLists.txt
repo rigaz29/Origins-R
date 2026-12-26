@@ -83,6 +83,7 @@ add_executable(Origins-R
     port/i18n.cpp
     port/trophies.cpp
     port/session.cpp
+    port/builder.cpp
     port/launcher.cpp
     port/cpu_check.c
     port/game_module_host.c

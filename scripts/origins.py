@@ -19,6 +19,7 @@ logs/) is git-ignored and must stay on your machine.
 Needs Python 3.10+ with ps3recomp/requirements.txt installed.
 """
 import argparse
+import ctypes
 import datetime
 import hashlib
 import json
@@ -34,12 +35,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PS3RECOMP = os.path.join(ROOT, "ps3recomp")
 TOOLS = os.path.join(PS3RECOMP, "tools")
 LOCAL = os.path.join(ROOT, "local.json")
-ANALYSIS = os.path.join(ROOT, "analysis")
-RECOMPILED = os.path.join(ROOT, "recompiled")
-SPU = os.path.join(ROOT, "spu")
+# Where what is made from the game goes, and the decrypted programs: this tree's folders, or a player's (scripts/kit.py).
+WORK = os.path.abspath(os.environ.get("ORIGINS_WORK") or ROOT)
+ANALYSIS = os.path.join(WORK, "analysis")
+RECOMPILED = os.path.join(WORK, "recompiled")
+SPU = os.path.join(WORK, "spu")
 BUILD = os.path.join(ROOT, os.environ.get("ORIGINS_BUILD_DIR") or "build")
 VFS_GAME = os.path.join(ROOT, "vfs", "PS3_GAME")
-ELFS = os.path.join(ROOT, "gamedata", "elf")
+ELFS = os.path.abspath(os.environ.get("ORIGINS_ELF_DIR") or os.path.join(ROOT, "gamedata", "elf"))
 DISC_TXT = os.path.join(ROOT, "gamedata", "disc.txt")
 HDD0 = os.path.join(ROOT, "gamedata", "dev_hdd0")
 LOGS = os.path.join(ROOT, "logs")
@@ -63,20 +66,30 @@ PROGRAMS = {
 }
 EXIT_SPAWN = 0x4F520000     # port/stubs.cpp
 DXC_DLLS = ("dxcompiler.dll", "dxil.dll")
+# This Python, for the tools: in UTF-8 mode if this one is. They write files that hold paths, read back here.
+PY = [sys.executable] + (["-X", "utf8"] if sys.flags.utf8_mode else [])
 
 
 def say(msg):
     print(msg, flush=True)
 
 
+LAST_ERROR = []   # what die() said, for kit.py's report
+
+
 def die(msg):
     say("error: " + msg)
+    LAST_ERROR[:] = [msg]
     sys.exit(1)
 
 
+def shown(path):
+    """For a message: relative to this tree, or as it is outside it (it can be on another drive)."""
+    return os.path.relpath(path, ROOT) if os.path.isabs(path) and path.startswith(ROOT + os.sep) else path
+
+
 def run(cmd, **kw):
-    say("> " + " ".join(os.path.relpath(c, ROOT) if os.path.isabs(c) and c.startswith(ROOT) else c for c in cmd[:6])
-        + (" ..." if len(cmd) > 6 else ""))
+    say("> " + " ".join(map(shown, cmd[:6])) + (" ..." if len(cmd) > 6 else ""))
     return subprocess.run(cmd, **kw).returncode
 
 
@@ -128,7 +141,7 @@ def elf_path(prog):
 def need_elf(prog):
     p = elf_path(prog)
     if not os.path.isfile(p):
-        die("no %s: run `setup` and `decrypt` first" % os.path.relpath(p, ROOT))
+        die("no %s: run `setup` and `decrypt` first" % shown(p))
     return p
 
 
@@ -196,22 +209,23 @@ def find_rpcs3():
     return next((c for c in cands if c and os.path.isfile(c)), None)
 
 
+class MemoryStatus(ctypes.Structure):
+    _fields_ = [("n", ctypes.c_uint32), ("load", ctypes.c_uint32)] + [
+        (k, ctypes.c_uint64) for k in ("total", "free", "tp", "fp", "tv", "fv", "ev")]
+
+
+def free_mb():
+    """The memory a new process can have: the free, or what Windows can still promise (fp, the page file with it), which
+    runs out first on some PCs."""
+    m = MemoryStatus()
+    m.n = ctypes.sizeof(m)
+    return min(m.free, m.fp) >> 20 if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)) else 2048
+
+
 def free_jobs(mb_each, want=None):
     """Parallel jobs the free memory has room for, at most the CPUs."""
     n = int(want) if want else (os.cpu_count() or 4)
-    try:
-        import ctypes
-
-        class Mem(ctypes.Structure):
-            _fields_ = [("n", ctypes.c_uint32), ("load", ctypes.c_uint32)] + [
-                (k, ctypes.c_uint64) for k in ("total", "free", "tp", "fp", "tv", "fv", "ev")]
-        m = Mem()
-        m.n = ctypes.sizeof(m)
-        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-        n = min(n, max(1, int((m.free >> 20) * 0.85 / mb_each)))
-    except Exception:
-        n = min(n, 4)
-    return n
+    return min(n, max(1, int(free_mb() * 0.85 / mb_each)))
 
 
 # ---------------------------------------------------------------------------
@@ -302,46 +316,57 @@ def cmd_setup(args):
 
 
 def cmd_decrypt(args):
-    """RPCS3 --decrypt on copies, with a configuration folder of its own, so neither the disc nor the player's RPCS3 is
-    written to. The folder is under gamedata/: RPCS3 does not start with one under %TEMP%. It ends with exit code 0
-    when it decrypted nothing, so what counts is the ELF."""
     rpcs3 = find_rpcs3()
     if not rpcs3:
         die("no RPCS3: `setup --rpcs3 <rpcs3.exe>`")
-    game = disc()
-    work = os.path.join(ROOT, "gamedata", "decrypt")
+    decrypt(rpcs3, disc(), os.path.join(ROOT, "gamedata", "decrypt"), programs(args.programs))
+    return 0
+
+
+def decrypted(prog):
+    return os.path.isfile(elf_path(prog)) and sha256(elf_path(prog)) == PROGRAMS[prog]["elf"]
+
+
+def decrypt(rpcs3, game, work, names):
+    """RPCS3 --decrypt on copies, with a configuration folder of its own, so neither the disc nor the player's RPCS3 is
+    written to. The folder must not be under %TEMP%: RPCS3 does not start with one there. It ends with exit code 0
+    when it decrypted nothing, so what counts is the ELF."""
     shutil.rmtree(work, ignore_errors=True)
     config = os.path.join(work, "rpcs3")
     os.makedirs(config)
     os.makedirs(ELFS, exist_ok=True)
     env = dict(os.environ, RPCS3_CONFIG_DIR=config + os.sep)
     try:
-        for prog in programs(args.programs):
+        for prog in names:
             p = PROGRAMS[prog]
-            if os.path.isfile(elf_path(prog)) and sha256(elf_path(prog)) == p["elf"]:
+            if decrypted(prog):
                 say("%s: decrypted already" % prog)
                 continue
             src = os.path.join(work, prog + ".self")
-            shutil.copyfile(os.path.join(game, "USRDIR", p["file"]), src)
+            on_disc = os.path.join(game, "USRDIR", p["file"])
+            if not os.path.isfile(on_disc):
+                die("USRDIR/%s is not on this disc" % p["file"])
+            shutil.copyfile(on_disc, src)
             if sha256(src) != p["self"]:
                 die("%s is not the one of %s %s" % (p["file"], TITLE_ID, APP_VER))
             try:
                 rc = subprocess.run([rpcs3, "--decrypt", src], env=env, cwd=config, stdin=subprocess.DEVNULL,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
                                     creationflags=0x08000000).returncode & 0xFFFFFFFF
-            except subprocess.TimeoutExpired:
+            except (subprocess.TimeoutExpired, OSError) as e:
+                say("rpcs3: %s" % e)
                 rc = -1
+            if rc == 0xC0000135:
+                die("RPCS3 needs the Microsoft Visual C++ Redistributable (x64). Install it and try again")
             made = os.path.join(work, prog + ".elf")
             if not os.path.isfile(made):
-                die("RPCS3 did not decrypt %s (exit 0x%X); its log is in %s" % (p["file"], rc, os.path.join(config, "log")))
+                die("RPCS3 did not decrypt %s (exit 0x%X)" % (p["file"], rc & 0xFFFFFFFF))
             if sha256(made) != p["elf"]:
                 die("%s decrypted to something else than expected" % p["file"])
             os.replace(made, elf_path(prog))
-            say("%s: %s -> %s" % (prog, p["file"], os.path.relpath(elf_path(prog), ROOT)))
+            say("%s: %s -> %s" % (prog, p["file"], shown(elf_path(prog))))
     finally:
-        shutil.rmtree(os.path.join(work, "rpcs3", "dev_flash"), ignore_errors=True)
-    shutil.rmtree(work, ignore_errors=True)
-    return 0
+        shutil.rmtree(work, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------
@@ -397,22 +422,27 @@ def cmd_doctor(args):
 # analyze and lift
 # ---------------------------------------------------------------------------
 
+def analyze(prog):
+    """The program's functions and imports, which the lift reads."""
+    elf, out = need_elf(prog), os.path.join(ANALYSIS, prog)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    with open(os.path.join(out, "analyze.log"), "w") as log:
+        if run(PY + [os.path.join(TOOLS, "ppu_loader.py"), elf, "-o", out], stdout=log, stderr=subprocess.STDOUT):
+            die("ppu_loader failed: " + log.name)
+    return elf, out
+
+
 def cmd_analyze(args):
-    py = sys.executable
     for prog in programs(args.programs):
-        elf, out = need_elf(prog), os.path.join(ANALYSIS, prog)
-        shutil.rmtree(out, ignore_errors=True)
-        os.makedirs(out)
-        with open(os.path.join(out, "analyze.log"), "w") as log:
-            if run([py, os.path.join(TOOLS, "ppu_loader.py"), elf, "-o", out], stdout=log, stderr=subprocess.STDOUT):
-                die("ppu_loader failed: " + log.name)
-            log.flush()
-            if run([py, os.path.join(TOOLS, "extract_spu_images.py"), elf, "--output", os.path.join(out, "spu")],
+        elf, out = analyze(prog)
+        with open(os.path.join(out, "analyze.log"), "a") as log:
+            if run(PY + [os.path.join(TOOLS, "extract_spu_images.py"), elf, "--output", os.path.join(out, "spu")],
                    stdout=log, stderr=subprocess.STDOUT):
                 die("extract_spu_images failed: " + log.name)
         report = os.path.join(out, "hle_coverage.txt")
         with open(report, "w") as f:
-            run([py, os.path.join(ROOT, "tools", "hle_coverage.py"), "--imports",
+            run(PY + [os.path.join(ROOT, "tools", "hle_coverage.py"), "--imports",
                  os.path.join(out, prog + ".imports.json")], stdout=f, stderr=subprocess.STDOUT)
         with open(report) as f:
             say("%s: %s" % (prog, f.readline().strip()))
@@ -450,13 +480,14 @@ def lift_policy_module():
     out = os.path.join(SPU, "wwspm")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
+    os.makedirs(ANALYSIS, exist_ok=True)
     raw, elf = os.path.join(ANALYSIS, "wwsjob_pm.bin"), os.path.join(ANALYSIS, "wwsjob_pm.elf")
     with open(raw, "wb") as f:
         f.write(pm)
-    if run([sys.executable, os.path.join(TOOLS, "wrap_spu_elf.py"), raw, "--out", elf, "--base", hex(PM_BASE),
+    if run(PY + [os.path.join(TOOLS, "wrap_spu_elf.py"), raw, "--out", elf, "--base", hex(PM_BASE),
             "--entry", hex(PM_BASE)], stdout=subprocess.DEVNULL):
         die("wrap_spu_elf failed")
-    if run([sys.executable, os.path.join(TOOLS, "spu_lifter.py"), elf, "--auto-functions", elf, "--symbol-prefix",
+    if run(PY + [os.path.join(TOOLS, "spu_lifter.py"), elf, "--auto-functions", elf, "--symbol-prefix",
             "wwspm_", "--merge-chunks", "-o", out], stdout=subprocess.DEVNULL):
         die("spu_lifter failed on the policy module")
     sys.path.insert(0, TOOLS)
@@ -523,26 +554,33 @@ def sync_dir(src, dst):
     return changed, len(new)
 
 
+CHUNKS = "96"   # source files a program is split into: the same on every PC
+
+
+def lift(prog, jobs=None, chunks=CHUNKS):
+    elf, an = need_elf(prog), os.path.join(ANALYSIS, prog)
+    funcs, imports = (os.path.join(an, "%s.%s.json" % (prog, k)) for k in ("functions", "imports"))
+    if not (os.path.isfile(funcs) and os.path.isfile(imports)):
+        die("run `analyze` first")
+    stage = os.path.join(RECOMPILED, prog + ".new")
+    shutil.rmtree(stage, ignore_errors=True)
+    cmd = PY + [os.path.join(TOOLS, "ppu_lifter.py"), elf, "--functions", funcs, "--hle-stubs", imports,
+                "--output", stage, "--jobs", str(free_jobs(128, jobs)), "--chunks", chunks,
+                "--code-end", hex(code_end(elf)), "--lazy-flags", "on"]
+    hooks = os.path.join(ROOT, "scripts", "hooks_%s.json" % prog)
+    if os.path.isfile(hooks):
+        cmd += ["--insn-hooks", hooks]
+    with open(os.path.join(an, "lift.log"), "w") as log:
+        if run(cmd, stdout=log, stderr=subprocess.STDOUT):
+            die("ppu_lifter failed: " + log.name)
+    changed, total = sync_dir(stage, os.path.join(RECOMPILED, prog))
+    say("%s: %d files, %d changed" % (prog, total, changed))
+    write_job_regions(prog)
+
+
 def cmd_lift(args):
     for prog in programs(args.programs):
-        elf, an = need_elf(prog), os.path.join(ANALYSIS, prog)
-        funcs, imports = (os.path.join(an, "%s.%s.json" % (prog, k)) for k in ("functions", "imports"))
-        if not (os.path.isfile(funcs) and os.path.isfile(imports)):
-            die("run `analyze` first")
-        stage = os.path.join(RECOMPILED, prog + ".new")
-        shutil.rmtree(stage, ignore_errors=True)
-        cmd = [sys.executable, os.path.join(TOOLS, "ppu_lifter.py"), elf, "--functions", funcs, "--hle-stubs", imports,
-               "--output", stage, "--jobs", str(free_jobs(128, args.jobs)), "--chunks", args.chunks,
-               "--code-end", hex(code_end(elf)), "--lazy-flags", "on"]
-        hooks = os.path.join(ROOT, "scripts", "hooks_%s.json" % prog)
-        if os.path.isfile(hooks):
-            cmd += ["--insn-hooks", hooks]
-        with open(os.path.join(an, "lift.log"), "w") as log:
-            if run(cmd, stdout=log, stderr=subprocess.STDOUT):
-                die("ppu_lifter failed: " + log.name)
-        changed, total = sync_dir(stage, os.path.join(RECOMPILED, prog))
-        say("%s: %d files, %d changed" % (prog, total, changed))
-        write_job_regions(prog)
+        lift(prog, args.jobs, args.chunks)
     lift_policy_module()
     return 0
 
@@ -655,7 +693,7 @@ def main():
         p.add_argument("programs", nargs="*", choices=[[], *PROGRAMS], help="default: all three")
         if name == "lift":
             p.add_argument("--jobs", help="lifter worker processes (default: the CPUs, as memory allows)")
-            p.add_argument("--chunks", default="96", help="source files a program is split into")
+            p.add_argument("--chunks", default=CHUNKS, help="source files a program is split into")
     p = sub.add_parser("build", help="configure + build with clang-cl")
     p.add_argument("--jobs", help="parallel compile jobs (default: the CPUs, as memory allows)")
     p.add_argument("--config", default="Release", choices=["Release", "RelWithDebInfo", "Debug"])

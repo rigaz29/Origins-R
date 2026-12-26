@@ -47,7 +47,8 @@ static void host_fill(void)
     s_api.tramp_offset = (uint64_t)((char*)&g_spu_trampoline_fn - ((char**)__readgsqword(0x58))[_tls_index]);
 }
 
-/* Loads origins_<program>.dll from beside the exe. Before anything looks for lifted code. */
+/* Loads origins_<program>.dll from beside the exe, or from ORIGINS_CODE_DIR, where a release builds it on the player's PC
+ * (builder.cpp). Before anything looks for lifted code. */
 int game_module_load(const char* program)
 {
     wchar_t path[MAX_PATH + 64];
@@ -56,6 +57,10 @@ int game_module_load(const char* program)
     wchar_t* slash = len && len < MAX_PATH ? wcsrchr(path, L'\\') : NULL;
     slash = slash ? slash + 1 : path;
     swprintf(slash, 64, L"origins_%hs.dll", program);
+    wchar_t dir[MAX_PATH];
+    const DWORD n = GetEnvironmentVariableW(L"ORIGINS_CODE_DIR", dir, MAX_PATH);
+    if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES && n && n < MAX_PATH)
+        swprintf(path, MAX_PATH + 64, L"%ls\\origins_%hs.dll", dir, program);
     HMODULE dll = LoadLibraryExW(path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (!dll) {
         fprintf(stderr, "[module] could not load %ls: error %lu\n", path, GetLastError());

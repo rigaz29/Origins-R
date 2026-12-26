@@ -309,8 +309,77 @@ msgstr "Ini game lain. Port ini memainkan God of War: Origins Collection, BCUS98
 msgid "The game's files could not be linked into the vfs folder."
 msgstr "Berkas game tidak bisa ditautkan ke folder vfs."
 
-msgid "The games' programs are not decrypted yet: scripts/origins.py decrypt."
-msgstr "Program game belum didekripsi: scripts/origins.py decrypt."
+msgid "The games' code is not built, and the kit folder is not beside the program: unpack the whole download again."
+msgstr "Kode game belum dibuat, dan folder kit tidak ada di samping program: ekstrak lagi seluruh unduhan."
+
+msgid "RPCS3 is needed once, to decrypt the games' programs. Choose the one you have, or let the launcher download the official build (it is removed afterwards). Then the games' code is built on this PC, in about 10 minutes."
+msgstr "RPCS3 diperlukan sekali untuk mendekripsi program game. Pilih RPCS3 Anda, atau biarkan launcher mengunduh versi resminya (dihapus lagi setelahnya). Lalu kode game dibuat di PC ini, sekitar 10 menit."
+
+msgid "Choose rpcs3.exe..."
+msgstr "Pilih rpcs3.exe..."
+
+msgid "Download RPCS3"
+msgstr "Unduh RPCS3"
+
+msgid "Your RPCS3"
+msgstr "RPCS3 Anda"
+
+msgid "The games' code is from another version. It has to be built again, in about 10 minutes."
+msgstr "Kode game ini dari versi lain, jadi harus dibuat lagi, sekitar 10 menit."
+
+msgid "The games' code is built on this PC from your disc, once: about 10 minutes."
+msgstr "Kode game dibuat di PC ini dari disc Anda, sekali saja: sekitar 10 menit."
+
+msgid "Build"
+msgstr "Buat"
+
+msgid "Not built:"
+msgstr "Gagal dibuat:"
+
+msgid "Try again"
+msgstr "Coba lagi"
+
+msgid "Log"
+msgstr "Log"
+
+msgid "Stop"
+msgstr "Hentikan"
+
+msgid "about %d min left"
+msgstr "sekitar %d menit lagi"
+
+msgid "about a minute left"
+msgstr "sekitar satu menit lagi"
+
+msgid "You can use the PC meanwhile. Stopped or closed, it goes on from there the next time."
+msgstr "PC tetap bisa dipakai. Kalau dihentikan atau ditutup, lain kali dilanjutkan dari situ."
+
+msgid "Checking the game"
+msgstr "Memeriksa game"
+
+msgid "Downloading RPCS3"
+msgstr "Mengunduh RPCS3"
+
+msgid "Decrypting the games' programs"
+msgstr "Mendekripsi program game"
+
+msgid "Translating the games' code"
+msgstr "Menerjemahkan kode game"
+
+msgid "Translating the SPU programs"
+msgstr "Menerjemahkan program SPU"
+
+msgid "Compiling the games' code"
+msgstr "Mengompilasi kode game"
+
+msgid "Linking"
+msgstr "Menautkan"
+
+msgid "RPCS3 needs the Microsoft Visual C++ Redistributable (x64). Install it and try again"
+msgstr "RPCS3 membutuhkan Microsoft Visual C++ Redistributable (x64). Pasang dulu, lalu coba lagi"
+
+msgid "RPCS3 could not be downloaded. Is the internet reachable? You can also choose your own rpcs3.exe"
+msgstr "RPCS3 tidak dapat diunduh. Apakah internet tersambung? Anda juga bisa memilih rpcs3.exe sendiri"
 
 msgid "Arrows: choose\nEnter: open\nPgUp, PgDn: page"
 msgstr "Panah: pilih\nEnter: buka\nPgUp, PgDn: halaman"

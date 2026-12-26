@@ -22,7 +22,11 @@ const wchar_t* session_home(void)
         home = exe;
         home.resize(home.find_last_of(L'\\') == std::wstring::npos ? 0 : home.find_last_of(L'\\'));
         const std::wstring up = home.substr(0, home.find_last_of(L'\\'));
-        if (!exists(home + L"\\gamedata") && exists(up + L"\\gamedata")) home = up;
+        if (!exists(home + L"\\gamedata") && !exists(home + L"\\portable.txt")) {
+            wchar_t data[MAX_PATH] = L"";
+            if (exists(up + L"\\scripts\\origins.py")) home = up;
+            else if (GetEnvironmentVariableW(L"LOCALAPPDATA", data, MAX_PATH)) home = std::wstring(data) + L"\\Origins-R";
+        }
     }
     return home.c_str();
 }
@@ -47,11 +51,15 @@ void session_environment(void)
     wchar_t exe[MAX_PATH] = L"";
     GetModuleFileNameW(NULL, exe, MAX_PATH);
     if (wchar_t* s = wcsrchr(exe, L'\\')) *s = 0;
+    for (const wchar_t* d : { L"", L"\\logs", L"\\gamedata", L"\\gamedata\\dev_hdd0", L"\\gamedata\\dev_hdd0\\home",
+                              L"\\gamedata\\dev_hdd0\\home\\00000001", L"\\gamedata\\dev_hdd0\\home\\00000001\\savedata" })
+        CreateDirectoryW((std::wstring(session_home()) + d).c_str(), NULL);
     env_file("PS3_VFS_ROOT", at(L"vfs"));
     env_file("PS3_HDD0_ROOT", at(L"gamedata\\dev_hdd0"));
     env_file("ORIGINS_ELF_DIR", at(L"gamedata\\elf"));
     env_file("ORIGINS_SETTINGS", at(L"origins-r.ini"));
-    env_file("D3D12_SHADER_CACHE", std::wstring(exe) + L"\\d3d12_shader_cache.bin");
+    env_file("ORIGINS_CODE_DIR", at(L"game-code"));
+    env_file("D3D12_SHADER_CACHE", (exists(at(L"scripts\\origins.py")) ? std::wstring(exe) : session_home()) + L"\\d3d12_shader_cache.bin");
 }
 
 int session_programs_ready(void)

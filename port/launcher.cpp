@@ -6,6 +6,9 @@
  * It mounts the disc image again after a restart of Windows (session.cpp), starts each game as a process of its own,
  * waits hidden, and comes back when the game is closed, with a word on it if that was not the player's doing.
  *
+ * In a release the games' code is not there at first: the Play page then has what it takes instead, one step after the
+ * other (step_now): the disc, an RPCS3 to decrypt with, and the build (builder.cpp) with how far it is.
+ *
  * The pictures are the disc's: PIC1.PNG and ICON0.PNG, and each trophy set's ICON0.PNG. None is in the repository.
  *
  * Drawn with Direct2D, all of it on each change; draw() also notes what can be clicked and chosen (s_items). The mouse,
@@ -27,12 +30,14 @@
 #include <time.h>
 #include <string>
 #include <vector>
+#include "builder.h"
 #include "i18n.h"
 #include "launcher.h"
 #include "options.h"
 #include "session.h"
 #include "textures.h"
 #include "trophies.h"
+#include "version.h"
 #include "libs/codec/stb_image.h"
 #include "ps3emu/ps3_settings.h"
 
@@ -42,8 +47,9 @@ enum : unsigned { C_BG = 0x120A1C, C_SIDE = 0x0D0715, C_CARD = 0x1C1129, C_ROW =
                   C_MUTED = 0xBBA9C8, C_DIM = 0x7C6A8C, C_GOLD = 0xFFCC6A, C_RED = 0xE0604C };
 enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_SYSTEM, P_CHEATS, P_MODS, P_TROPHIES, P_N, P_KEYS = P_N, P_ALL };
 /* What an item does; its number says to what. */
-enum { I_PAGE, I_PLAY, I_OPTION, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_TROPHY, I_MODS, I_MOD };
-enum { WM_SHOWN = WM_APP + 1, WM_ENDED, WM_DISC };
+enum { I_PAGE, I_PLAY, I_OPTION, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_TROPHY, I_MODS, I_MOD,
+       I_RPCS3, I_FETCH, I_BUILD, I_STOP, I_LOG };
+enum { WM_SHOWN = WM_APP + 1, WM_ENDED, WM_DISC, WM_BUILD };
 
 static const float W = 1100, H = 720, SIDE = 210, X0 = SIDE + 36, X1 = W - 36;
 
@@ -55,6 +61,9 @@ static D2D1_POINT_2F s_mouse = { -1, -1 };
 static HWND s_hwnd;
 static float s_scale = 1;                /* pixels to a unit */
 static int s_disc = -1;                  /* DISC_*, -1 while it is looked for */
+static int s_code = CODE_NONE;           /* CODE_*, looked at with the disc and after a build */
+static bool s_programs;                  /* the decrypted programs, too */
+static std::wstring s_rpcs3;             /* the one picked, or "download" */
 static int s_running = -1;               /* the program started */
 static bool s_up;                        /* and its window is there */
 static std::wstring s_note;              /* the line under the games, bad news in red */
@@ -67,7 +76,9 @@ static Trophies s_trophies[TROPHY_SETS];
 
 static ID2D1Factory* s_d2d;
 static IDWriteFactory* s_dw;
-static ID2D1HwndRenderTarget* s_rt;
+/* Drawn into the window's DC. Direct2D's own window target presents the old way, which Windows can leave out without an
+ * error: the launcher was seen as an empty white window while the firewall's question was open. */
+static ID2D1DCRenderTarget* s_rt;
 static ID2D1SolidColorBrush* s_br;
 static IDWriteTextFormat *s_f_text, *s_f_bold, *s_f_small, *s_f_title, *s_f_head;
 static ID2D1Bitmap *s_bm_back, *s_bm_logo, *s_bm_set[TROPHY_SETS], *s_bm_trophy[TROPHY_SETS][PS3_TROPHY_SET_MAX];
@@ -175,12 +186,10 @@ static void pictures(void)
 static bool target(void)
 {
     if (s_rt) return true;
-    RECT rc;
-    GetClientRect(s_hwnd, &rc);
     const float dpi = 96 * s_scale;
-    if (FAILED(s_d2d->CreateHwndRenderTarget(D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT, D2D1::PixelFormat(), dpi, dpi),
-                                             D2D1::HwndRenderTargetProperties(s_hwnd, D2D1::SizeU((UINT32)rc.right, (UINT32)rc.bottom)),
-                                             &s_rt))) return false;
+    const D2D1_RENDER_TARGET_PROPERTIES p = D2D1::RenderTargetProperties(
+        D2D1_RENDER_TARGET_TYPE_DEFAULT, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE), dpi, dpi);
+    if (FAILED(s_d2d->CreateDCRenderTarget(&p, &s_rt))) return false;
     s_rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
     return SUCCEEDED(s_rt->CreateSolidColorBrush(D2D1::ColorF(0), &s_br));
 }
@@ -212,7 +221,58 @@ static void draw_sidebar(void)
         text(tr(names[i]), on ? s_f_bold : s_f_text, R(32, r.top, r.right, r.bottom), on ? C_TEXT : C_MUTED);
     }
     if (s_keys_used)
-        text(tr("Arrows: choose\nEnter: open\nPgUp, PgDn: page"), s_f_small, R(28, H - 86, SIDE - 8, H - 16), C_DIM, LEFT, true);
+        text(tr("Arrows: choose\nEnter: open\nPgUp, PgDn: page"), s_f_small, R(28, H - 100, SIDE - 8, H - 46), C_DIM, LEFT, true);
+    text(wide(ORIGINS_VERSION), s_f_small, R(28, H - 40, SIDE - 8, H - 16), C_DIM);
+}
+
+enum { STEP_DISC, STEP_RPCS3, STEP_BUILD, STEP_BUILDING, STEP_FAILED, STEP_NO_KIT, STEP_PLAY };
+static int step_now(const Build& b)
+{
+    if (b.running) return STEP_BUILDING;
+    if (s_disc != DISC_OK) return STEP_DISC;
+    if (s_code == CODE_READY && s_programs) return STEP_PLAY;
+    if (s_code == CODE_NO_KIT) return STEP_NO_KIT;
+    if (!b.error.empty()) return STEP_FAILED;
+    return s_programs ? STEP_BUILD : STEP_RPCS3;
+}
+
+/* The line under the games while something is still to be done, with one or two buttons beside it. */
+static void draw_step(int step, const Build& b)
+{
+    const D2D1_RECT_F b1 = R(X1 - 200, H - 104, X1, H - 66), b2 = R(X1 - 200, H - 58, X1, H - 20);
+    const D2D1_RECT_F t = R(X0, H - 106, b1.left - 24, H - 16);
+    if (step == STEP_NO_KIT) {
+        text(tr("The games' code is not built, and the kit folder is not beside the program: unpack the whole download again."), s_f_text, t,
+             C_RED, LEFT, true);
+    } else if (step == STEP_RPCS3) {
+        text(tr("RPCS3 is needed once, to decrypt the games' programs. Choose the one you have, or let the launcher download the "
+                "official build (it is removed afterwards). Then the games' code is built on this PC, in about 10 minutes."), s_f_text, t,
+             C_MUTED, LEFT, true);
+        button(b1, tr("Choose rpcs3.exe..."), item(b1, I_RPCS3, 0), true);
+        button(b2, tr("Download RPCS3"), item(b2, I_FETCH, 0));
+    } else if (step == STEP_BUILD) {
+        text(tr(s_code == CODE_OLD ? "The games' code is from another version. It has to be built again, in about 10 minutes."
+                                   : "The games' code is built on this PC from your disc, once: about 10 minutes."), s_f_text, t, C_MUTED, LEFT, true);
+        button(b1, tr("Build"), item(b1, I_BUILD, 0), true);
+    } else if (step == STEP_FAILED) {
+        text(tr("Not built:") + L" " + tr(b.error.c_str()), s_f_text, t, C_RED, LEFT, true);
+        button(b1, tr("Try again"), item(b1, I_BUILD, 0), true);
+        if (s_programs) button(b2, tr("Log"), item(b2, I_LOG, 0));
+        else button(b2, tr("Choose rpcs3.exe..."), item(b2, I_RPCS3, 0));
+    } else {
+        std::wstring s = b.what.empty() ? tr("Starting...") : tr(b.what.c_str());
+        wchar_t m[64] = L"";
+        if (b.left >= 90) swprintf(m, 64, tr("about %d min left").c_str(), (b.left + 30) / 60);
+        else if (b.left >= 0) swprintf(m, 64, L"%ls", tr("about a minute left").c_str());
+        text(s, s_f_text, R(t.left, t.top, t.right, t.top + 24), C_TEXT);
+        text(m, s_f_text, R(t.left, t.top, t.right, t.top + 24), C_MUTED, RIGHT);
+        const float y = t.top + 32;
+        box(R(t.left, y, t.right, y + 8), C_LINE, 4);
+        if (b.permille > 8) box(R(t.left, y, t.left + (t.right - t.left) * (float)b.permille / 1000, y + 8), C_GOLD, 4);
+        text(tr("You can use the PC meanwhile. Stopped or closed, it goes on from there the next time."), s_f_small,
+             R(t.left, y + 14, t.right, t.bottom), C_MUTED, LEFT, true);
+        button(b1, tr("Stop"), item(b1, I_STOP, 0));
+    }
 }
 
 static void draw_play(void)
@@ -237,7 +297,9 @@ static void draw_play(void)
     }
 
     static const wchar_t* const games[] = { L"Chains of Olympus", L"Ghost of Sparta" };
-    const bool can = s_disc == DISC_OK && s_running < 0 && session_programs_ready();
+    const Build b = builder_state();
+    const int step = step_now(b);
+    const bool can = step == STEP_PLAY && s_running < 0;
     const float top = 412, cw = (X1 - X0 - 24) / 2;
     for (int i = 0; i < TROPHY_SETS; i++) {
         const float x = X0 + (cw + 24) * (float)i;
@@ -272,9 +334,10 @@ static void draw_play(void)
             "The game's files could not be linked into the vfs folder." };
         note = tr(why[s_disc]);
         bad = s_disc != DISC_NONE;
-    } else if (!session_programs_ready()) {
-        note = tr("The games' programs are not decrypted yet: scripts/origins.py decrypt.");
-        bad = true;
+    }
+    if (step != STEP_DISC && step != STEP_PLAY) {
+        draw_step(step, b);
+        return;
     }
     text(note, s_f_text, R(X0, m.top - 2, m.left - 20, m.bottom + 24), bad ? C_RED : C_MUTED, LEFT, true);
     if (s_disc > DISC_OK) button(m, tr("Choose..."), item(m, I_DISC, 0), true);
@@ -465,9 +528,11 @@ static void draw_trophies(void)
     s_rt->PopAxisAlignedClip();
 }
 
-static void draw(void)
+static void draw(HDC dc)
 {
-    if (!target()) return;
+    RECT rc;
+    GetClientRect(s_hwnd, &rc);
+    if (!target() || FAILED(s_rt->BindDC(dc, &rc))) return;
     pictures();
     s_items.clear();
     s_rt->BeginDraw();
@@ -518,6 +583,13 @@ static void step(const Option& o, int by, bool round)
     ps3_settings_change(o.section, o.key, o.values[i]);
     if (!strcmp(o.key, "menu_language")) i18n_set(o.values[i]);
     keep();
+}
+
+static void on_build(void) { PostMessageW(s_hwnd, WM_BUILD, 0, 0); }
+static void look_code(void)
+{
+    s_code = builder_code();
+    s_programs = session_programs_ready() != 0;
 }
 
 static void on_shown(void) { PostMessageW(s_hwnd, WM_SHOWN, 0, 0); }
@@ -588,26 +660,38 @@ static void find_disc(const std::wstring& picked)
     if (h) CloseHandle(h);
 }
 
-static void choose_disc(void)
+/* The file the player picks, "" for none. */
+static std::wstring choose_file(const std::wstring& head, const std::wstring& name, const wchar_t* pattern)
 {
-    if (s_running >= 0 || s_disc == -1) return;
     IFileOpenDialog* d = NULL;
-    if (FAILED(CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&d)))) return;
-    const std::wstring name = tr("Disc image"), head = tr("The disc image, or PS3_DISC.SFB in the game's folder");
-    const COMDLG_FILTERSPEC spec[] = { { name.c_str(), L"*.iso;PS3_DISC.SFB" } };
+    if (FAILED(CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&d)))) return L"";
+    const COMDLG_FILTERSPEC spec[] = { { name.c_str(), pattern } };
     d->SetFileTypes(1, spec);
     d->SetTitle(head.c_str());
     IShellItem* it = NULL;
     PWSTR p = NULL;
-    if (SUCCEEDED(d->Show(s_hwnd)) && SUCCEEDED(d->GetResult(&it)) && SUCCEEDED(it->GetDisplayName(SIGDN_FILESYSPATH, &p))) {
-        std::wstring path = p;
-        const size_t slash = path.find_last_of(L'\\');
-        if (slash != std::wstring::npos && !_wcsicmp(path.c_str() + slash + 1, L"PS3_DISC.SFB")) path.resize(slash);
-        find_disc(path);
-    }
+    std::wstring path;
+    if (SUCCEEDED(d->Show(s_hwnd)) && SUCCEEDED(d->GetResult(&it)) && SUCCEEDED(it->GetDisplayName(SIGDN_FILESYSPATH, &p))) path = p;
     if (p) CoTaskMemFree(p);
     drop(it);
     drop(d);
+    return path;
+}
+
+static void choose_disc(void)
+{
+    if (s_running >= 0 || s_disc == -1 || builder_state().running) return;
+    std::wstring path = choose_file(tr("The disc image, or PS3_DISC.SFB in the game's folder"), tr("Disc image"), L"*.iso;PS3_DISC.SFB");
+    const size_t slash = path.find_last_of(L'\\');
+    if (slash != std::wstring::npos && !_wcsicmp(path.c_str() + slash + 1, L"PS3_DISC.SFB")) path.resize(slash);
+    if (!path.empty()) find_disc(path);
+}
+
+static void build(const std::wstring& rpcs3)
+{
+    if (s_disc != DISC_OK || s_running >= 0) return;
+    s_rpcs3 = rpcs3;
+    builder_start(s_programs ? L"" : rpcs3, on_build);
 }
 
 static void open_folder(const std::wstring& dir)
@@ -654,6 +738,15 @@ static void act(const Item& it, int by)
         break;
     }
     case I_DISC: choose_disc(); break;
+    case I_RPCS3: {
+        const std::wstring p = choose_file(tr("Your RPCS3"), L"rpcs3.exe", L"rpcs3.exe");
+        if (!p.empty()) build(p);
+        break;
+    }
+    case I_FETCH: build(L"download"); break;
+    case I_BUILD: build(s_rpcs3); break;
+    case I_STOP: builder_stop(); break;
+    case I_LOG: open_folder(builder_log()); break;
     case I_SAVES: open_folder(wide(getenv("PS3_HDD0_ROOT")) + L"\\home\\00000001\\savedata"); break;
     case I_MODS:
         CreateDirectoryW(origins_mods_folder().c_str(), NULL);
@@ -784,7 +877,7 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
     case WM_PAINT: {
         PAINTSTRUCT ps;
         BeginPaint(h, &ps);
-        draw();
+        draw(ps.hdc);
         EndPaint(h, &ps);
         return 0;
     }
@@ -873,8 +966,13 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
         return 0;
     case WM_DISC:
         s_disc = (int)l;
+        look_code();
         trophies_read();
         target_release();   /* the pictures again */
+        redraw();
+        return 0;
+    case WM_BUILD:
+        if (!builder_state().running) look_code();
         redraw();
         return 0;
     case WM_CLOSE:
@@ -936,6 +1034,7 @@ int origins_launcher(void)
     SetTimer(s_hwnd, 1, 40, NULL);
     MSG msg;
     while (GetMessageW(&msg, NULL, 0, 0) > 0) DispatchMessageW(&msg);
+    builder_stop();
     target_release();
     CoUninitialize();
     return 0;

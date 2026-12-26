@@ -1,0 +1,42 @@
+Origins-R itself is under the MIT License: Origins-R.txt.
+
+
+IN ORIGINS-R.EXE
+
+ps3recomp                         MIT             ps3recomp.txt
+Zstandard 1.5.7                   BSD             Zstandard.txt
+SMAA                              MIT             SMAA.txt
+AMD FidelityFX FSR 1              MIT             AMD-FSR1.txt
+AMD FidelityFX SDK, headers       MIT             AMD-FSR1.txt has the same text; Copyright (c) 2026 AMD
+AMD Anti-Lag 2, header            MIT             AMD-Anti-Lag-2.txt
+NVIDIA Streamline, headers        MIT             NVIDIA-Streamline.txt
+stb_image 2.30, stb_image_write,
+stb_truetype                      public domain
+
+
+BESIDE IT
+
+avcodec-62.dll, avutil-60.dll
+    FFmpeg @FFMPEG@, under the GNU Lesser General Public License 2.1 or later: FFmpeg-LGPL-2.1.txt. How it was built is in
+    FFmpeg-build.txt, and its source is on the same page as this download. You may replace these two DLLs with your own
+    build of FFmpeg of the same major version.
+
+SDL3.dll
+    SDL @SDL3@, the official build, under the zlib license: SDL3.txt.
+
+dxcompiler.dll, dxil.dll
+    DirectX Shader Compiler, from the Windows SDK's redistributable files. Copyright (c) Microsoft Corporation.
+
+msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll
+    Microsoft Visual C++ runtime, from Visual Studio's redistributable files. Copyright (c) Microsoft Corporation.
+
+The Microsoft files are here only so that this program can run. Use them only as part of it, and do not change them or
+pass them on apart from it.
+
+
+IN THE KIT FOLDER
+
+python\     Python @PYTHON@, python.org's embeddable package: Python.txt.
+llvm\       clang-cl, lld-link and clang's headers of LLVM @LLVM@, under the Apache License 2.0 with LLVM Exceptions:
+            LLVM-llvm.txt, LLVM-clang.txt, LLVM-lld.txt.
+ps3recomp\  ps3recomp's lifter and headers: ps3recomp.txt.

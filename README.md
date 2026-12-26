@@ -1,11 +1,25 @@
 # Origins-R
 
 A PC port of *God of War: Origins Collection* (PS3, BCUS98289): *Chains of Olympus* and *Ghost of Sparta*, by static
-recompilation on [ps3recomp](https://github.com/rigaz29/ps3recomp). In early development: see [docs/PROGRESS.md](docs/PROGRESS.md).
+recompilation on [ps3recomp](https://github.com/rigaz29/ps3recomp). An alpha: neither game has been played from start to finish on it.
+[docs/PROGRESS.md](docs/PROGRESS.md) has what was tried.
 
-**There is nothing of the game in this repository**, and no build of it to download. You need your own disc image.
+**There is nothing of the game in this repository or in its downloads.** You need your own copy of the disc, BCUS98289, as a
+decrypted disc image or folder.
 
-## Building
+## Playing
+
+1. Unpack the zip from the [releases](https://github.com/rigaz29/Origins-R/releases) into a folder of its own and start
+   `Origins-R.exe`. It is not signed: if Windows stops it, choose More info, then Run anyway.
+2. Choose your disc image.
+3. Choose your `rpcs3.exe`, or let the launcher download the official one. It decrypts the games' programs, once.
+4. The launcher builds the games' code on your PC: about 7 minutes on a Core i5-12400F, and 3 GB of disk while it does.
+5. Pick a game.
+
+Windows 10 or 11 x64, a CPU with AVX2 and FMA3, a Direct3D 12 GPU, 8 GB of memory. The README.txt in the zip has the rest: where
+your files go, updating, reporting a problem.
+
+## Building from source
 
 Windows 10 or 11 x64, a CPU with AVX2, a Direct3D 12 GPU, 20 GB of free disk space. Tools: Python 3.10+, CMake, Ninja, Visual Studio
 Build Tools with C++, and beside this folder a portable LLVM (`../llvm`), a shared FFmpeg (`../ffmpeg/<build>`) and
@@ -27,7 +41,9 @@ The disc image is mounted read-only and never written to. After that `build/Orig
 games, the settings, the keyboard's keys and the trophies. It mounts the image again by itself after a restart of Windows.
 `run menu`, `run coo` and `run gos` start a program without it.
 
-In a game, F1 (or L3 held for half a second) opens the settings; F11 switches between a window and the whole screen. Ultrawide screens: Display, Ultrawide. The buttons shown follow the controller or keyboard in use: Controls, Button pictures. Cheats have a page of their own, all off until chosen.
+## In a game
+
+F1 (or L3 held for half a second) opens the settings; F11 switches between a window and the whole screen. Ultrawide screens: Display, Ultrawide. The buttons shown follow the controller or keyboard in use: Controls, Button pictures. Cheats have a page of their own, all off until chosen.
 Mods: your own pictures in place of the games' textures, and an HD pack made on your PC from your disc: [docs/MODS.md](docs/MODS.md).
 
 ## Legal

@@ -11,7 +11,8 @@ extern "C" const char* origins_program_name(int program);
 
 /* The variables scripts/origins.py run sets, for a start without it: each only if it is not there yet. */
 void session_environment(void);
-/* The folder with vfs, gamedata, logs and origins-r.ini: the executable's own, or in a build tree the one above. */
+/* The folder with vfs, gamedata, game-code, mods, logs and origins-r.ini: the executable's own if it has portable.txt or a
+ * gamedata folder, in a source tree the one above, else %LOCALAPPDATA%\Origins-R. */
 const wchar_t* session_home(void);
 
 enum { DISC_OK, DISC_NONE, DISC_MISSING, DISC_MOUNT, DISC_OTHER, DISC_LINK };

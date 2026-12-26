@@ -1,0 +1,36 @@
+name: Report a problem
+description: A game crashed, froze or looks or sounds wrong, or its code could not be built.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Which game, where in it, what you saw, and what you expected instead. A picture or video helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen again?
+      options:
+        - Every time
+        - Sometimes
+        - Only once so far
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: The log
+      description: |
+        Drag the newest `play-….log` here. The launcher opens its folder: System, Logs. If the building failed: `game-code\build.log`,
+        in the folder above it. Logs can hold the names of your folders. Do not attach game files, keys or firmware.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: In the launcher, at the bottom left.
+    validations:
+      required: true

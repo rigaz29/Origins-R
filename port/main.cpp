@@ -24,6 +24,7 @@
 #include "launcher.h"
 #include "options.h"
 #include "session.h"
+#include "version.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -32,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <intrin.h>    /* __cpuid */
 #include <timeapi.h>   /* timeBeginPeriod: left out by WIN32_LEAN_AND_MEAN */
 #include <tlhelp32.h>  /* the threads of this process: ORIGINS_HWATCH */
 
@@ -690,6 +692,22 @@ static void title_environment(int program)
     _putenv_s("SPU_FLOAT_RZ", "1");              /* the lifted SPU code is built for it: SPU_FLOAT_RZ_ONLY */
 }
 
+/* The PC, for a log somebody sends. The graphics card is in it already. */
+static void pc_line(void)
+{
+    int r[12] = {};
+    char cpu[49] = "";
+    for (int i = 0; i < 3; i++) __cpuid(r + 4 * i, (int)0x80000002u + i);
+    memcpy(cpu, r, 48);
+    MEMORYSTATUSEX m = { sizeof m };
+    GlobalMemoryStatusEx(&m);
+    OSVERSIONINFOW v = { sizeof v };
+    typedef LONG (WINAPI *version_fn)(OSVERSIONINFOW*);   /* GetVersionEx tells what the manifest names */
+    if (version_fn f = (version_fn)(void*)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion")) f(&v);
+    printf("[pc] %s, %lu threads, %llu MB of memory, %llu free, Windows build %lu\n", cpu, GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
+           m.ullTotalPhys >> 20, m.ullAvailPhys >> 20, v.dwBuildNumber);
+}
+
 int main(int argc, char** argv)
 {
     const char* elf = NULL;
@@ -724,7 +742,8 @@ int main(int argc, char** argv)
     }
     timeBeginPeriod(1);                 /* the default granularity, ~15.6 ms, stretches every shorter wait */
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
-    printf("=== Origins-R: %s ===\n", game);
+    printf("=== Origins-R %s: %s ===\n", ORIGINS_VERSION, game);
+    pc_line();
     origins_shaders_ready();
     origins_menu_start(program);
     origins_trophies_start(program);
